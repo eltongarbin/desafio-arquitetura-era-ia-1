@@ -1,0 +1,21 @@
+docs/diagnostics/v1-coupled.md
+  s_48f5338085fcb1::t_3b11a05f7c3a51 1-29
+tests/characterization/test_http_contracts.py
+  s_48f5338085fcb1::t_bca68beff7dd27 1-126
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "40d29e04b1cb4dcb6d7022f18b4db1b12c349349",
+  "prompts": {},
+  "sessions": {
+    "s_48f5338085fcb1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "25b1566b-99b1-450f-a884-fba535dc3401",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    }
+  }
+}
