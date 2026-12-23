@@ -1,29 +1,20 @@
+"""Provider-neutral helpers retained for older application imports."""
+
+from __future__ import annotations
+
 import json
 
-from anthropic import Anthropic
-from openai import OpenAI
-
-from . import config
-
-openai_client = OpenAI(api_key=config.OPENAI_API_KEY, base_url=config.OPENAI_BASE_URL)
-anthropic_client = Anthropic(api_key=config.ANTHROPIC_API_KEY, base_url=config.ANTHROPIC_BASE_URL)
+from .ports import get_inference
 
 
-def call_openai(model: str, task: str, content: str) -> str:
-    response = openai_client.chat.completions.create(
-        model=model,
-        messages=[{"role": "user", "content": f"TASK: {task}\n{content}"}],
+def complete(capability: str, task: str, content: str, *, max_output_tokens: int = 2000) -> str:
+    """Resolve a logical capability through the configured inference port."""
+    return get_inference().complete(
+        capability,
+        task,
+        content,
+        max_output_tokens=max_output_tokens,
     )
-    return response.choices[0].message.content
-
-
-def call_anthropic(model: str, task: str, content: str) -> str:
-    response = anthropic_client.messages.create(
-        model=model,
-        max_tokens=config.MAX_OUTPUT_TOKENS,
-        messages=[{"role": "user", "content": f"TASK: {task}\n{content}"}],
-    )
-    return response.content[0].text
 
 
 def parse_json(text: str) -> dict:
