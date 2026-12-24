@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 700" class="architecture-chart" role="group" aria-labelledby="chart-title chart-description" data-theme="light">
+<style>
+svg { color-scheme: light; --surface: #ffffff; --ink: #191919; --secondary: #666666; --grid: #e7e7e7; --axis: #c2c2c2; --point: #257de0; --sequence: #666666; }
+svg[data-theme="dark"] { color-scheme: dark; --surface: #191919; --ink: #efefef; --secondary: #9c9c9c; --grid: #303030; --axis: #474747; --point: #338ced; --sequence: #9c9c9c; }
+text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink); }
+.secondary { fill: var(--secondary); } .grid { stroke: var(--grid); stroke-width: 1; }
+.axis { stroke: var(--axis); stroke-width: 1; }
+.sequence { stroke: var(--sequence); stroke-width: 2; stroke-dasharray: 7 5; fill: none; }
+.point-mark { fill: var(--point); stroke: var(--surface); stroke-width: 2; transition: r 120ms ease; }
+.point:hover .point-mark, .point:focus .point-mark { r: 7px; }
+.point { cursor: pointer; outline: none; } .point:focus .point-mark { stroke: var(--ink); }
+.point-hit { fill: transparent; pointer-events: all; }
+.leader { stroke: var(--secondary); stroke-width: 1; }
+.collision-leader { stroke: var(--secondary); stroke-width: 1; stroke-dasharray: 3 3; }
+@media (prefers-reduced-motion: reduce) { .point-mark { transition: none; } }
+</style>
+<title id="chart-title">Helpdesk architecture metrics - v1-coupled</title>
+<desc id="chart-description">Scatter plot of module abstractness (A) against instability (I). Hover or focus a point for its metrics; the accessible table below contains every value.</desc>
+<rect width="960" height="700" fill="var(--surface)"/>
+<text x="110" y="44" font-size="24" font-weight="650">Helpdesk architecture metrics - v1-coupled</text>
+<text x="110" y="72" font-size="14" class="secondary">Each point is a Python module · Main Sequence: A + I = 1</text>
+<line x1="110.00" y1="110" x2="110.00" y2="570" class="grid"/>
+<line x1="110" y1="570.00" x2="900" y2="570.00" class="grid"/>
+<text x="110.00" y="595" font-size="12" text-anchor="middle" class="secondary">0.0</text>
+<text x="94" y="574.00" font-size="12" text-anchor="end" class="secondary">0.0</text>
+<line x1="268.00" y1="110" x2="268.00" y2="570" class="grid"/>
+<line x1="110" y1="478.00" x2="900" y2="478.00" class="grid"/>
+<text x="268.00" y="595" font-size="12" text-anchor="middle" class="secondary">0.2</text>
+<text x="94" y="482.00" font-size="12" text-anchor="end" class="secondary">0.2</text>
+<line x1="426.00" y1="110" x2="426.00" y2="570" class="grid"/>
+<line x1="110" y1="386.00" x2="900" y2="386.00" class="grid"/>
+<text x="426.00" y="595" font-size="12" text-anchor="middle" class="secondary">0.4</text>
+<text x="94" y="390.00" font-size="12" text-anchor="end" class="secondary">0.4</text>
+<line x1="584.00" y1="110" x2="584.00" y2="570" class="grid"/>
+<line x1="110" y1="294.00" x2="900" y2="294.00" class="grid"/>
+<text x="584.00" y="595" font-size="12" text-anchor="middle" class="secondary">0.6</text>
+<text x="94" y="298.00" font-size="12" text-anchor="end" class="secondary">0.6</text>
+<line x1="742.00" y1="110" x2="742.00" y2="570" class="grid"/>
+<line x1="110" y1="202.00" x2="900" y2="202.00" class="grid"/>
+<text x="742.00" y="595" font-size="12" text-anchor="middle" class="secondary">0.8</text>
+<text x="94" y="206.00" font-size="12" text-anchor="end" class="secondary">0.8</text>
+<line x1="900.00" y1="110" x2="900.00" y2="570" class="grid"/>
+<line x1="110" y1="110.00" x2="900" y2="110.00" class="grid"/>
+<text x="900.00" y="595" font-size="12" text-anchor="middle" class="secondary">1.0</text>
+<text x="94" y="114.00" font-size="12" text-anchor="end" class="secondary">1.0</text>
+<line x1="110" y1="570" x2="900" y2="570" class="axis"/>
+<line x1="110" y1="110" x2="110" y2="570" class="axis"/>
+<line x1="110.00" y1="110.00" x2="900.00" y2="570.00" class="sequence"/>
+<text x="892" y="532.40" font-size="12" text-anchor="end" class="secondary">Main Sequence</text>
+<text x="505.00" y="628" font-size="14" text-anchor="middle">Instability (I)</text>
+<text x="30" y="340.00" font-size="14" text-anchor="middle" transform="rotate(-90 30 340.00)">Abstractness (A)</text>
+<line x1="110.00" y1="570.00" x2="142.00" y2="538.00" class="collision-leader" data-component="config" data-anchor="schemas" aria-hidden="true"/>
+<line x1="702.50" y1="570.00" x2="702.50" y2="538.00" class="collision-leader" data-component="extraction" data-anchor="classification" aria-hidden="true"/>
+<line x1="702.50" y1="570.00" x2="670.50" y2="538.00" class="collision-leader" data-component="suggestion" data-anchor="classification" aria-hidden="true"/>
+<g class="point" tabindex="0" role="img" aria-label="classification | Ca 1 | Ce 3 | I 0.75 | A 0.00 | D 0.25"><title>classification | Ca 1 | Ce 3 | I 0.75 | A 0.00 | D 0.25</title><circle class="point-hit" cx="702.50" cy="570.00" r="14"/><circle class="point-mark" cx="702.50" cy="570.00" r="6"/></g>
+<g class="point" tabindex="0" role="img" aria-label="config | Ca 6 | Ce 0 | I 0.00 | A 0.00 | D 1.00"><title>config | Ca 6 | Ce 0 | I 0.00 | A 0.00 | D 1.00</title><circle class="point-hit" cx="142.00" cy="538.00" r="14"/><circle class="point-mark" cx="142.00" cy="538.00" r="6"/></g>
+<g class="point" tabindex="0" role="img" aria-label="extraction | Ca 1 | Ce 3 | I 0.75 | A 0.00 | D 0.25"><title>extraction | Ca 1 | Ce 3 | I 0.75 | A 0.00 | D 0.25</title><circle class="point-hit" cx="702.50" cy="538.00" r="14"/><circle class="point-mark" cx="702.50" cy="538.00" r="6"/></g>
+<g class="point" tabindex="0" role="img" aria-label="llm | Ca 4 | Ce 1 | I 0.20 | A 0.00 | D 0.80"><title>llm | Ca 4 | Ce 1 | I 0.20 | A 0.00 | D 0.80</title><circle class="point-hit" cx="268.00" cy="570.00" r="14"/><circle class="point-mark" cx="268.00" cy="570.00" r="6"/></g>
+<g class="point" tabindex="0" role="img" aria-label="main | Ca 0 | Ce 5 | I 1.00 | A 0.00 | D 0.00"><title>main | Ca 0 | Ce 5 | I 1.00 | A 0.00 | D 0.00</title><circle class="point-hit" cx="900.00" cy="570.00" r="14"/><circle class="point-mark" cx="900.00" cy="570.00" r="6"/></g>
+<g class="point" tabindex="0" role="img" aria-label="report | Ca 1 | Ce 4 | I 0.80 | A 0.00 | D 0.20"><title>report | Ca 1 | Ce 4 | I 0.80 | A 0.00 | D 0.20</title><circle class="point-hit" cx="742.00" cy="570.00" r="14"/><circle class="point-mark" cx="742.00" cy="570.00" r="6"/></g>
+<g class="point" tabindex="0" role="img" aria-label="schemas | Ca 5 | Ce 0 | I 0.00 | A 0.00 | D 1.00"><title>schemas | Ca 5 | Ce 0 | I 0.00 | A 0.00 | D 1.00</title><circle class="point-hit" cx="110.00" cy="570.00" r="14"/><circle class="point-mark" cx="110.00" cy="570.00" r="6"/></g>
+<line x1="110.00" y1="570.00" x2="124.00" y2="560.00" class="leader"/><text x="124.00" y="557.00" font-size="12" text-anchor="start">schemas</text>
+<g class="point" tabindex="0" role="img" aria-label="suggestion | Ca 1 | Ce 3 | I 0.75 | A 0.00 | D 0.25"><title>suggestion | Ca 1 | Ce 3 | I 0.75 | A 0.00 | D 0.25</title><circle class="point-hit" cx="670.50" cy="538.00" r="14"/><circle class="point-mark" cx="670.50" cy="538.00" r="6"/></g>
+<g class="point" tabindex="0" role="img" aria-label="tickets | Ca 1 | Ce 1 | I 0.50 | A 0.00 | D 0.50"><title>tickets | Ca 1 | Ce 1 | I 0.50 | A 0.00 | D 0.50</title><circle class="point-hit" cx="505.00" cy="570.00" r="14"/><circle class="point-mark" cx="505.00" cy="570.00" r="6"/></g>
+</svg>

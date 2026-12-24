@@ -1,0 +1,37 @@
+# Logical capabilities and their technically equivalent large-model destinations.
+# Provider credentials are injected only into this gateway service at runtime.
+retry:
+  attempts_per_destination: 2
+  backoff_seconds: 0.1
+  # The fake large model emits the synchronous suggestion in about 16 seconds.
+  # Keep one destination attempt viable while bounding the request below the
+  # edge's fixed 30-second proxy timeout.
+  upstream_timeout_seconds: 18
+  max_total_seconds: 22
+models:
+  openai_large:
+    provider: openai
+    model: gpt-fake-large
+    input_usd_per_million: 2.50
+    output_usd_per_million: 10.00
+  anthropic_large:
+    provider: anthropic
+    model: claude-fake-large
+    input_usd_per_million: 3.00
+    output_usd_per_million: 15.00
+capabilities:
+  ticket.classify: [openai_large, anthropic_large]
+  ticket.suggest: [anthropic_large, openai_large]
+  ticket.extract: [openai_large, anthropic_large]
+  report.topics: [anthropic_large, openai_large]
+keys:
+  # Application runtime key. Demo governance keys are deliberately not mounted in the app.
+  sk-helpdesk-app-0001:
+    max_budget_usd: 5.0
+    requests_per_minute: 600
+  sk-helpdesk-budget-demo-0001:
+    max_budget_usd: 0.000001
+    requests_per_minute: 600
+  sk-helpdesk-rate-demo-0001:
+    max_budget_usd: 5.0
+    requests_per_minute: 1

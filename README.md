@@ -42,6 +42,84 @@ O compose sobe o `provider-fake`, a borda (serviço `edge`) e a aplicação (ser
 
 No seu fork, o `README.md` passa a ser o seu (seções obrigatórias em Entregável). O enunciado continua disponível no repositório base.
 
+Para o roteiro reproduzível e os limites entre o runtime do Compose e os caminhos testados separadamente, veja o [diagnóstico da arquitetura atual](docs/diagnostics/current-architecture.md).
+
+## Caracterização HTTP
+
+Com a pilha local disponível na borda configurada por `HELPDESK_BASE_URL` (padrão `http://localhost:8000`), execute:
+
+```bash
+pytest -q tests/characterization/test_http_contracts.py
+```
+
+A suíte tem oito casos: uma resposta HTTP de sucesso e uma rejeição por campo obrigatório ausente para cada uma das quatro rotas de funcionalidade. Ela caracteriza formato/status da resposta e validação de entrada; não mede latência, streaming/primeiro byte, retries, fallback ou qualidade dos modelos. Para o histórico reproduzível da v1 acoplada e as causas verificadas no código daquela versão, consulte o [diagnóstico da v1](docs/diagnostics/v1-coupled.md).
+
+## Diagnóstico da v1
+
+As quatro dores foram reproduzidas em 2026-12-22 contra a tag imutável `v1-coupled`, pela borda local e usando somente o `provider-fake`. Os comandos abaixo usam `$EDGE_URL` e `$FAKE_URL` do [setup isolado reproduzível](docs/diagnostics/v1-coupled.md); F4 usa uma cópia descartável separada. Nenhum resultado abaixo é atribuído ao candidato staged como se fosse uma versão imutável.
+
+### F1 — falha do provider e retries
+
+```bash
+curl -sS -X POST "$FAKE_URL/admin/reset"
+curl -sS -X POST "$FAKE_URL/admin/failures" \
+  -H 'Content-Type: application/json' \
+  -d '{"provider":"openai","model":"gpt-fake-large","mode":"error_500"}'
+curl -sS -o /tmp/helpdesk-v1-classification.json \
+  -w 'HTTP %{http_code} in %{time_total}s\n' \
+  -H 'Content-Type: application/json' -X POST "$EDGE_URL/tickets/classification" \
+  -d '{"ticket_id":"diagnostic-failure","text":"Meu pedido chegou danificado. Vou abrir uma reclamação no Procon."}'
+curl -sS "$FAKE_URL/admin/calls"
+```
+
+**Resultado observado:** HTTP 500 em 1.433203 s; o provider registrou três tentativas `classify` em `gpt-fake-large`, todas HTTP 500. **Causa:** chamada síncrona direta ao SDK e ausência de fallback/captura alternativa na aplicação (`app/helpdesk/classification.py:10-15`, `app/helpdesk/llm.py:8,12-17`).
+
+### F2 — sugestão lenta sem streaming
+
+```bash
+curl -N -sS -o /tmp/helpdesk-v1-suggestion.json \
+  -w 'HTTP %{http_code}; first byte %{time_starttransfer}s; total %{time_total}s\n' \
+  -H 'Content-Type: application/json' -X POST "$EDGE_URL/tickets/reply-suggestion" \
+  -d '{"ticket_id":"diagnostic-suggestion","text":"Meu pedido chegou danificado e vou abrir uma reclamação no Procon."}'
+curl -sS "$FAKE_URL/admin/calls"
+```
+
+**Resultado observado:** HTTP 200; primeiro byte em 16.184649 s e total de 16.185063 s. O provider registrou `claude-fake-large`, `stream:false`, duração de 16.127 s; a resposta JSON tinha 2.451 caracteres no campo `suggestion`. **Causa:** rota e chamada ao SDK síncronas, sem resposta streaming (`app/helpdesk/main.py:20-22`, `app/helpdesk/suggestion.py:5-7`, `app/helpdesk/llm.py:20-26`).
+
+### F3 — relatório mensal excede o timeout da borda
+
+```bash
+curl -sS --max-time 90 -D /tmp/helpdesk-v1-report.headers \
+  -o /tmp/helpdesk-v1-report.json \
+  -w 'HTTP %{http_code}; first byte %{time_starttransfer}s; total %{time_total}s\n' \
+  -H 'Content-Type: application/json' -X POST "$EDGE_URL/reports/topics" \
+  -d '{"start":"2026-08-01","end":"2026-08-31"}'
+sleep 11
+curl -sS "$FAKE_URL/admin/calls"
+```
+
+**Resultado observado:** HTTP 504 em 30.012654 s; 11 s depois, o provider mostrava cinco chamadas `topics` — quatro HTTP 200 e uma ainda pendente. **Causa:** lotes processados sequencialmente com chamadas síncronas; o timeout de 30 s da borda encerra a espera HTTP, mas não comprova cancelamento do trabalho na aplicação (`app/helpdesk/report.py:7-22`, `app/helpdesk/config.py:17-18`, `app/helpdesk/main.py:30-32`, `app/helpdesk/llm.py:20-26`, `edge/nginx.conf:19-23`).
+
+### F4 — trocar o modelo requer rebuild da aplicação
+
+Na cópia descartável `$F4_DIR` da tag, com `dc4`, `$EDGE4_URL` e `$FAKE4_URL` preparados conforme o [roteiro detalhado](docs/diagnostics/v1-coupled.md), a reprodução é:
+
+```bash
+python3 -I -c 'import os; from pathlib import Path; p=Path(os.environ["F4_DIR"])/"app/helpdesk/config.py"; s=p.read_text(); q=chr(34); old="CLASSIFICATION_MODEL = "+q+"gpt-fake-large"+q; new="CLASSIFICATION_MODEL = "+q+"gpt-fake-mini"+q; assert s.count(old)==1; p.write_text(s.replace(old,new))'
+dc4 up -d --build --wait
+curl -sS -X POST "$FAKE4_URL/admin/reset"
+curl -sS -w '\nHTTP %{http_code} in %{time_total}s\n' \
+  -H 'Content-Type: application/json' -X POST "$EDGE4_URL/tickets/classification" \
+  -d '{"ticket_id":"diagnostic-mini-model","text":"Meu pedido chegou danificado. Vou abrir uma reclamação no Procon."}'
+curl -sS "$FAKE4_URL/admin/calls"
+```
+
+**Resultado observado:** HTTP 200 em 0.413568 s, com `{"ticket_id":"diagnostic-mini-model","category":"product_defect","priority":"high"}`; o fake provider confirmou `gpt-fake-mini` (`classify`, HTTP 200, 389 ms). A imagem da app mudou de `sha256:5b9521219881a494ebcb7cd2c207d806215a71e0d230aa3022905fbe93d5b957` para `sha256:caf52cd7bf9061bfc9c40c2c97a66df1b85c493b59195c622b9c76cda57c4516`. **Causa:** modelo fixado como constante e código copiado para a imagem Docker, exigindo alteração e rebuild, em vez de trocar destino em runtime (`app/helpdesk/config.py:9-13`, `app/helpdesk/classification.py:10-12`, `app/Dockerfile:3-6`). A tag e o checkout de trabalho não foram alterados para esse teste.
+
+### Estado da caracterização
+
+A suíte de contrato HTTP executada contra a borda isolada da v1 passou: **8 passed in 28.47 s**. Não foi encontrada uma ref local ou remota `v2-decoupled`; por isso, execução da v2 e paridade v1/v2 seguem bloqueadas, sem tratar o staged tree como tag de versão.
+
 ## Contexto
 
 ### O que o repositório base traz
@@ -316,14 +394,14 @@ A entrega é avaliada contra os critérios abaixo. Todos são obrigatórios.
 
 Diagnóstico e caracterização
 
-☐ A seção "Diagnóstico da v1" do README registra as quatro dores do cenário, cada uma com o comando executado, o resultado observado e o trecho de `app/` onde está a causa
+☑ A seção "Diagnóstico da v1" do README registra as quatro dores do cenário, cada uma com o comando executado, o resultado observado e o trecho de `app/` onde está a causa
 ☐ A tag `v1-coupled` existe no fork, e nela `app/` é idêntico ao do repositório base
 ☐ A suíte de caracterização fixa o corpo das respostas das 4 features (não só o status), roda com o comando documentado e passa na `v1-coupled` e na `v2-decoupled`
 ☐ `git diff v1-coupled v2-decoupled -- tests/characterization/` não mostra diferença
 
 Métrica de acoplamento
 
-☐ `metrics/results/` contém, para `v1-coupled`, `v2-decoupled` e `main`, um CSV com o cabeçalho `component,ca,ce,i,a,d` e um gráfico A × I com a Main Sequence
+☑ `metrics/results/` contém, para `v1-coupled`, `v2-decoupled` e `main`, um CSV com o cabeçalho `component,ca,ce,i,a,d` e um gráfico A × I com a Main Sequence (este item confirma apenas a existência dos arquivos; a medição v2 continua provisória, identificada por uma tree SHA da subárvore staged, e não é resultado de tag/commit)
 ☐ Rodar o script da `main` sobre um checkout da `v1-coupled` reproduz o CSV versionado para essa tag
 ☐ Os CSVs seguem a régua do requisito 3, e a medição da `v1-coupled` bate com a recalculada pelo avaliador
 ☐ Na `main`, nenhum componente está na zona de dor (ao mesmo tempo A < 0,5, I < 0,5 e D ≥ 0,5), exceto os declarados no ADR da métrica como estáveis por natureza, com justificativa; o componente que chama o gateway e os componentes das features não podem ser exceção
@@ -364,8 +442,8 @@ README e consistência geral
 
 ☐ O README contém todas as seções listadas em Entregável
 ☐ `cp .env.example .env && docker compose up -d --build --wait` na `main` sobe tudo, e `curl -s localhost:8000/health` logo em seguida retorna 200, sem passos manuais adicionais
-☐ `provider-fake/`, `edge/` e `data/` não foram alterados
-☐ Todo serviço do compose além de `provider-fake`, `edge`, `app` e `gateway` tem um ADR que o justifica a partir de um requisito
+☑ `provider-fake/`, `edge/` e `data/` não foram alterados
+☑ Todo serviço do compose além de `provider-fake`, `edge`, `app` e `gateway` tem um ADR que o justifica a partir de um requisito
 
 ## Estrutura obrigatória do entregável
 

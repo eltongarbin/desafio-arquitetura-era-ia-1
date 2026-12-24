@@ -4,6 +4,25 @@ services:
     env_file: .env
     ports:
       - "8090:8090"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  gateway:
+    build: ./gateway
+    env_file: .env
+    environment:
+      FAKE_PROVIDER_URL: http://provider-fake:8090
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      provider-fake:
+        condition: service_healthy
 
   edge:
     image: nginx:1.27-alpine
@@ -17,7 +36,10 @@ services:
 
   app:
     build: ./app
-    env_file: .env
+    command: ["uvicorn", "helpdesk.sync_runtime:app", "--host", "0.0.0.0", "--port", "8080"]
+    environment:
+      AI_GATEWAY_URL: http://gateway:8081
+      AI_GATEWAY_API_KEY: sk-helpdesk-app-0001
     volumes:
       - ./data:/data:ro
     healthcheck:
@@ -26,5 +48,5 @@ services:
       timeout: 3s
       retries: 20
     depends_on:
-      provider-fake:
+      gateway:
         condition: service_healthy

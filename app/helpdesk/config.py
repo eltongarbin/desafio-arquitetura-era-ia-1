@@ -1,18 +1,27 @@
+from __future__ import annotations
+
 import os
+from dataclasses import dataclass
+from typing import Protocol
 
-OPENAI_API_KEY = os.environ["FAKE_OPENAI_KEY"]
-ANTHROPIC_API_KEY = os.environ["FAKE_ANTHROPIC_KEY"]
 
-OPENAI_BASE_URL = "http://provider-fake:8090/openai/v1"
-ANTHROPIC_BASE_URL = "http://provider-fake:8090/anthropic"
+class GatewayConfigPort(Protocol):
+    gateway_url: str
+    gateway_api_key: str
 
-# A classificação e a extração rodam na OpenAI; a sugestão e o relatório, na Anthropic.
-CLASSIFICATION_MODEL = "gpt-fake-large"
-EXTRACTION_MODEL = "gpt-fake-large"
-SUGGESTION_MODEL = "claude-fake-large"
-REPORT_MODEL = "claude-fake-large"
 
-MAX_OUTPUT_TOKENS = 2000
+@dataclass(frozen=True)
+class GatewayConfig:
+    gateway_url: str
+    gateway_api_key: str
 
-TICKETS_FILE = "/data/tickets.jsonl"
-TICKETS_PER_CALL = 150
+
+def load_gateway_config() -> GatewayConfig:
+    """Only app-to-gateway configuration belongs in the application."""
+    key = os.getenv("AI_GATEWAY_API_KEY", "")
+    if not key:
+        raise RuntimeError("AI_GATEWAY_API_KEY is required")
+    return GatewayConfig(
+        gateway_url=os.getenv("AI_GATEWAY_URL", "http://gateway:8081").rstrip("/"),
+        gateway_api_key=key,
+    )
