@@ -1,0 +1,334 @@
+tests/unit/test_metrics_reproducibility.py
+  s_4f41bb638720c0::t_e1fc96019c638d 1-215,241-262
+  s_4f41bb638720c0::t_9d58785469c92f 216-240
+docs/metrics/main.csv
+  s_b6cf0d9c99c5d6::t_dcd2aff9f3d93b 2-17
+app/helpdesk/application.py
+  s_b6cf0d9c99c5d6::t_ae7a1fe07b0a74 1-89
+scripts/compare_provider_fake_models.py
+  s_fd601ef04c597f::t_bd404bbe3cbb7d 1-187,189-214
+  s_fd601ef04c597f::t_3607ad561992e9 188
+tests/unit/test_pilot_validation.py
+  s_4f41bb638720c0::t_e1fc96019c638d 1-268
+metrics/results/report-pilot-transition-20261223-r1.json
+  s_4f41bb638720c0::t_e1fc96019c638d 1-400
+app/helpdesk/extraction.py
+  s_4f41bb638720c0::t_e1fc96019c638d 1-2,21,23,28,31-32
+  s_ad18f34b7109b6::t_f760fcd1e94327 24-25
+  s_ad18f34b7109b6::t_88fe619fea4c21 11-16
+  s_b6cf0d9c99c5d6::t_ee4401b4be26ae 17-19
+  s_b6cf0d9c99c5d6::t_c97a3b7e91fe7b 6
+gateway/requirements.txt
+  s_4f41bb638720c0::t_e1fc96019c638d 4
+metrics/results/f1-sync-compose-20261223-r4.json
+  s_4f41bb638720c0::t_e1fc96019c638d 1-42
+metrics/results/v2-decoupled.revision
+  s_4f41bb638720c0::t_e1fc96019c638d 1
+metrics/results/report-pilot-transition-20261223.json
+  s_4f41bb638720c0::t_e1fc96019c638d 1-26
+scripts/pilot_validation.py
+  s_4f41bb638720c0::t_e1fc96019c638d 1-1766
+docs/metrics/main.html
+  s_b6cf0d9c99c5d6::t_dcd2aff9f3d93b 98-123,127-142
+app/helpdesk/report_worker.py
+  s_4f41bb638720c0::t_e1fc96019c638d 1-7,11-14,16-31,33,36-39,42-87,90-106,108-114,121-152,155-202,206-216
+  s_ad18f34b7109b6::t_6a9cddfd3e8695 34
+  s_b6cf0d9c99c5d6::t_6a14b93609477c 8-10,15,32,35,41,88-89,107,115,153-154,203-205
+  s_ad18f34b7109b6::t_b1ec1aa599d96d 40
+  s_ad18f34b7109b6::t_6a24bc4c3b44b3 116-120
+docs/adr/provider-fake-mini-large-20261227.json
+  s_fd601ef04c597f::t_1409e43a3282a5 1-264
+app/helpdesk/gateway_adapter.py
+  s_4f41bb638720c0::t_e1fc96019c638d 4,9,24-27,39-43,48,54-59,61,63-73,75-78,80,82-85
+  s_ad18f34b7109b6::t_4a483dcf8b1d28 13-20,62,74,81,95-100,109,112,114-119,132-144,146-151,156-162,164,166-171,173-178,180-185
+metrics/results/f1-sync-compose-20261223-r5.json
+  s_4f41bb638720c0::t_e1fc96019c638d 1-203
+docs/adr/0006-governanca-de-chaves-orcamentos-e-limites.md
+  s_fd601ef04c597f::t_bad4e565d0bc19 1-36
+metrics/results/report-pilot-candidate.svg
+  s_4f41bb638720c0::t_e1fc96019c638d 1-73
+tests/unit/test_report_jobs_redis.py
+  s_4f41bb638720c0::t_e1fc96019c638d 1-16,18-128
+  s_b6cf0d9c99c5d6::t_8101af3d07c06b 17
+metrics/results/f3-state-compose-20261223-r4.json
+  s_4f41bb638720c0::t_e1fc96019c638d 1-175
+app/helpdesk/main.py
+  s_4f41bb638720c0::t_e1fc96019c638d 1,4,9,20-22,25-28,31-33,36-39,41-59,64-65,75-77,80-83,85
+  s_b6cf0d9c99c5d6::t_255220251807e4 3,5,7-8,11-17,60-63,66-74,78,84,88-253
+  s_ad18f34b7109b6::t_5d20c02a802cd4 79
+  s_b6cf0d9c99c5d6::t_e6a2ea99890e39 86-87
+tests/unit/test_architecture_metrics.py
+  s_b6cf0d9c99c5d6::t_aa112a91f132ff 33,35-46
+  s_4f41bb638720c0::t_e1fc96019c638d 13,34
+  s_b6cf0d9c99c5d6::t_ab201001b0c448 47-48
+metrics/results/v2-decoupled.html
+  s_4f41bb638720c0::t_e1fc96019c638d 6,45,63,66
+app/helpdesk/llm.py
+  s_b6cf0d9c99c5d6::t_3c14e159a9f059 1,7-21
+tests/unit/test_gateway_policy.py
+  s_4f41bb638720c0::t_e1fc96019c638d 9,23-28,43-48,56-104,106,109,113-127,135-215,238-269,306-364,416-497
+  s_fd601ef04c597f::t_cb4bd42d72b2cd 128-134
+  s_4f41bb638720c0::t_c623dcebc15f73 498-499
+metrics/results/f1-sync-compose-20261223-r1.json
+  s_4f41bb638720c0::t_e1fc96019c638d 1-41
+app/helpdesk/report.py
+  s_ad18f34b7109b6::t_69a012b143e125 30-31
+  s_4f41bb638720c0::t_e1fc96019c638d 4-7,11,16-29,32-35,37,39-41,43,48-53,64-68,70-88,90,99-109
+  s_ad18f34b7109b6::t_bc4f6e49cd1753 9
+  s_ad18f34b7109b6::t_be459cb8beaa1c 46
+docs/adr/0002-gateway-resiliencia-fallback-sse.md
+  s_4f41bb638720c0::t_e1fc96019c638d 1-2,5-8,10-14,16-31,33,35,37,39,56-59,61-68,72-73
+  s_fd601ef04c597f::t_193997521fcc3c 3-4
+  s_fd601ef04c597f::t_9c9cc2004ed6e8 15
+  s_fd601ef04c597f::t_d434b6f7ec39b3 60
+  s_fd601ef04c597f::t_44c179afe3cc8c 32,34,36,38,40,42-50,52-55
+  s_fd601ef04c597f::t_dbb38330c5f8f1 69-71
+  s_fd601ef04c597f::t_f428c696276493 41
+  s_fd601ef04c597f::t_95c74707041458 51
+  s_fd601ef04c597f::t_7429c18e6baf7e 9
+gateway/service.py
+  s_4f41bb638720c0::t_e1fc96019c638d 4-5,7,11,19,30-45,55-74,83-86,88,94-95,107-117,119,123-129,134-272,311,442-448,462,474-483,514-525,528-533,547-560,563,569,577,581
+metrics/results/f3-state-compose-20261223-r5.json
+  s_4f41bb638720c0::t_e1fc96019c638d 1-179
+tests/unit/test_asgi_contracts.py
+  s_ad18f34b7109b6::t_a14e3851ca2aa3 458-461
+  s_ad18f34b7109b6::t_e16fe47202686e 365-367
+  s_ad18f34b7109b6::t_89c71d0b2bd3c2 215,217-219,222
+  s_ad18f34b7109b6::t_f7b6086c87db70 799-804
+  s_ad18f34b7109b6::t_d5098a88f61265 511-515,517,519-641
+  s_b6cf0d9c99c5d6::t_70b313afca959e 704,862
+  s_ad18f34b7109b6::t_f00df487ab9108 856-857
+  s_ad18f34b7109b6::t_2eaa9cf4fa19d7 741-744
+  s_4f41bb638720c0::t_e1fc96019c638d 11,13,25-26,67-105,115-121,123-153,167-173,175-214,216,220-221,223-230,232,234-238,241-243,245-249,251-262,265-271,339-341,345-350,353-358,361-364,368,370-375,377-381,438,442,444,446-447,462,465,502,646-647,668-685,687-703,705-740,745-758,760-798,805-855,858-861,863-880
+  s_ad18f34b7109b6::t_0692c2e57d2e71 516,518
+  s_ad18f34b7109b6::t_4d7e2a386043ba 244,250
+  s_ad18f34b7109b6::t_e385fbfdaa616c 343
+  s_ad18f34b7109b6::t_1771e3b31196bc 477
+  s_ad18f34b7109b6::t_c9a75fae4047ae 643,686
+  s_ad18f34b7109b6::t_7b5cd9548f03dc 272-314
+  s_b6cf0d9c99c5d6::t_a509ce914adf2d 662-667
+  s_ad18f34b7109b6::t_1fcd16562b3c60 410,412
+  s_ad18f34b7109b6::t_f16f927fd9d6e2 263
+  s_ad18f34b7109b6::t_68d40c5864cfe6 759
+  s_ad18f34b7109b6::t_9f2d30ce84ca76 231,239-240
+  s_ad18f34b7109b6::t_4a25da0e82a266 427
+  s_ad18f34b7109b6::t_e506a133ee268f 233
+  s_b6cf0d9c99c5d6::t_5af31187319c0a 22,27-43,46-62
+  s_b6cf0d9c99c5d6::t_76b4ff2d25c4a0 264
+docs/refactoring-plan.md
+  s_4f41bb638720c0::t_e1fc96019c638d 5,25-33,39,43-44,46,50,53,61-68,72-73,84-86,88,103-112,116,118-125,127,133-138,140-148
+metrics/results/main.html
+  s_b6cf0d9c99c5d6::t_dcd2aff9f3d93b 98-123,127-142
+docs/adr/0001-nao-inferir-estabilidade-zona-dor.md
+  s_3cbf47a2465e6d::t_bfc2f1e111401c 41
+  s_3cbf47a2465e6d::t_3a7a1aabff99e8 14
+  s_3cbf47a2465e6d::t_ab90734a2fbef6 40
+  s_4f41bb638720c0::t_65ca25478b8d82 13,16
+  s_4f41bb638720c0::t_e1fc96019c638d 9,15,38
+  s_3cbf47a2465e6d::t_1c511d6d7276a0 43,45
+  s_4f41bb638720c0::t_551af319c84354 42,44,46-58
+  s_3cbf47a2465e6d::t_6a8224ae7f8d94 59-63
+app/helpdesk/report_jobs.py
+  s_b6cf0d9c99c5d6::t_a1c384946e620e 1-2,6-7,47-86,88,90
+  s_4f41bb638720c0::t_e1fc96019c638d 3-5,8-46,87,89
+app/helpdesk/sync_runtime.py
+  s_b6cf0d9c99c5d6::t_63156cef9bb0f2 1,3,5
+docs/metrics/README.md
+  s_4f41bb638720c0::t_e1fc96019c638d 37
+  s_b6cf0d9c99c5d6::t_c31ef5bb9ebb09 18
+  s_4f41bb638720c0::t_dced53bc709729 19-20,29-30
+  s_4f41bb638720c0::t_38085dc144eda6 3
+  s_b6cf0d9c99c5d6::t_6e9d821ea03ca8 35
+  s_b6cf0d9c99c5d6::t_49a46d78b7728c 7,13,16,21-28,31
+README.md
+  s_b6cf0d9c99c5d6::t_2bd2568b8a2533 181,183-184
+  s_b6cf0d9c99c5d6::t_8855b9aa432966 649
+  s_b6cf0d9c99c5d6::t_938b767a00e50a 57-62
+  s_b6cf0d9c99c5d6::t_9dcbff045d4cdd 155,161,167-172,174,177
+  s_b6cf0d9c99c5d6::t_c698a64a2da5b5 190-203
+  s_fd601ef04c597f::t_662edd7b6682a6 549
+  s_b6cf0d9c99c5d6::t_33e32a6579fd8a 265,268
+  s_b6cf0d9c99c5d6::t_b7482d3207a437 158,173
+  s_b6cf0d9c99c5d6::t_708b299a308bff 129-154,156-157,159-160,162-163,165-166,175-176,178-180,182,185-189,204-264,266-267,269-350
+  s_fd601ef04c597f::t_26db23842a9c46 678-681
+  s_b6cf0d9c99c5d6::t_d1d70f4b96edfe 685
+  s_45b8c85bce8f99::t_7848ce9d4b1d59 668-674
+  s_b6cf0d9c99c5d6::t_f9049412b8e132 164
+  s_fd601ef04c597f::t_34384ddb658e6d 537-548,550
+  s_b6cf0d9c99c5d6::t_04c85f847a9b5f 647-648
+  s_b6cf0d9c99c5d6::t_0dd7b1a621dec0 650
+  s_b6cf0d9c99c5d6::t_2c5cc84a127904 686
+  s_4f41bb638720c0::t_b40ca73480a4e7 640-642,654-655,659-664
+tests/unit/test_gateway_boundary.py
+  s_b6cf0d9c99c5d6::t_bc107fab571d37 11
+  s_ad18f34b7109b6::t_0d2b33b2aee316 125-133
+  s_4f41bb638720c0::t_e1fc96019c638d 1-10,12-124,134-144
+tests/unit/test_report_scheduling.py
+  s_ad18f34b7109b6::t_a40088891a8de9 49
+  s_4f41bb638720c0::t_e1fc96019c638d 1-48,50-55,62-77
+  s_ad18f34b7109b6::t_3ea164bbfa9c06 56-61
+app/helpdesk/suggestion.py
+  s_ad18f34b7109b6::t_f636433fb744d3 8-13,15,19,21
+  s_ad18f34b7109b6::t_2fe94743c9ae2a 5
+  s_4f41bb638720c0::t_e1fc96019c638d 16,20,22
+docs/diagnostics/current-architecture.md
+  s_4f41bb638720c0::t_e1fc96019c638d 10,35,37,46,60,62,73,83,202,204,206-282,284-389
+  s_4f41bb638720c0::t_cf8200ccbc60b5 283
+  s_4f41bb638720c0::t_dc458397641e9f 48
+scripts/architecture_metrics.py
+  s_4f41bb638720c0::t_e1fc96019c638d 2,9-31
+tests/characterization/expected_http_responses.json
+  s_4f41bb638720c0::t_e1fc96019c638d 1-98
+compose.yaml
+  s_4f41bb638720c0::t_e1fc96019c638d 2-12,29-32,41-42,56,60-61,65,72-83,85,87-89,92-97
+  s_4f41bb638720c0::t_3831fa6ef5ec39 84
+  s_4f41bb638720c0::t_fb81f0b3c8019b 86
+  s_4f41bb638720c0::t_1f94901ffdb5a6 90-91
+tests/unit/test_gateway_redis.py
+  s_4f41bb638720c0::t_e1fc96019c638d 1-107
+docs/metrics/main.svg
+  s_b6cf0d9c99c5d6::t_dcd2aff9f3d93b 52-77
+app/helpdesk/report_redis_store.py
+  s_b6cf0d9c99c5d6::t_673b2a69065e71 9-20
+  s_b6cf0d9c99c5d6::t_e44350c5bd5c75 193
+  s_b6cf0d9c99c5d6::t_647a85a4eff0a6 1-8,21-192,194-388
+scripts/generate_architecture_metrics.sh
+  s_4f41bb638720c0::t_e1fc96019c638d 58
+  s_4f41bb638720c0::t_9c9c039b76fbd0 38-56,63-64
+metrics/results/v2-decoupled.svg
+  s_4f41bb638720c0::t_e1fc96019c638d 17,20
+metrics/results/main.csv
+  s_b6cf0d9c99c5d6::t_dcd2aff9f3d93b 2-17
+app/helpdesk/report_job_manager.py
+  s_b6cf0d9c99c5d6::t_26ae55b3b15069 1-168
+gateway/config.yaml
+  s_fd601ef04c597f::t_1c0e5e888ab6c1 11-13,19-21
+  s_4f41bb638720c0::t_e1fc96019c638d 14-18,40,42
+metrics/results/report-pilot-candidate.html
+  s_4f41bb638720c0::t_e1fc96019c638d 1-171
+tests/unit/test_report_worker.py
+  s_b6cf0d9c99c5d6::t_09758d8ae42110 89,91-95,99
+  s_b6cf0d9c99c5d6::t_88b3ccbc0d1f86 66,75-81
+  s_ad18f34b7109b6::t_4050096369e8d9 70
+  s_b6cf0d9c99c5d6::t_b543bb837b748a 145
+  s_ad18f34b7109b6::t_7706562cd35096 68-69,71
+  s_ad18f34b7109b6::t_794bd1c7d3d43f 96-98,100-102,118-120,122-124,142-144,146-148
+  s_4f41bb638720c0::t_e1fc96019c638d 1-65,67,72-74,82-88,90,103-113,125-141,149-152
+  s_b6cf0d9c99c5d6::t_dc20fd790c8fb8 114-117,121
+metrics/results/main.revision
+  s_b6cf0d9c99c5d6::t_dcd2aff9f3d93b 1
+metrics/results/main.svg
+  s_b6cf0d9c99c5d6::t_dcd2aff9f3d93b 52-77
+docs/adr/0007-modo-de-execucao-das-features.md
+  s_fd601ef04c597f::t_ce31f7bf73d009 1-50
+docs/diagnostics/v1-coupled.md
+  s_4f41bb638720c0::t_e1fc96019c638d 23,26,29,78-119,186,188-191,193,195,199,202,208-210
+app/helpdesk/classification.py
+  s_ad18f34b7109b6::t_9c001464deb97b 20-21
+  s_ad18f34b7109b6::t_bcbff96e833c2e 3
+  s_4f41bb638720c0::t_e1fc96019c638d 17,19,23-24
+  s_ad18f34b7109b6::t_97c6dfe4d5760f 9-15
+metrics/results/report-pilot-candidate.csv
+  s_4f41bb638720c0::t_e1fc96019c638d 1-14
+metrics/architecture_metrics.py
+  s_4f41bb638720c0::t_e1fc96019c638d 1-653
+metrics/results/report-pilot-candidate.revision
+  s_4f41bb638720c0::t_e1fc96019c638d 1
+metrics/results/f3-state-compose-20261223-r2.json
+  s_4f41bb638720c0::t_e1fc96019c638d 1-103
+metrics/results/f1-sync-compose-20261223-r2.json
+  s_4f41bb638720c0::t_e1fc96019c638d 1-41
+app/helpdesk/ports.py
+  s_4f41bb638720c0::t_e1fc96019c638d 11,14,21-28,31-32
+  s_b6cf0d9c99c5d6::t_ea78a5ccbfdc60 7,12-13,35-36
+metrics/results/f1-sync-compose-20261223-r3.json
+  s_4f41bb638720c0::t_e1fc96019c638d 1-202
+docs/metrics/main.revision
+  s_b6cf0d9c99c5d6::t_dcd2aff9f3d93b 1
+app/helpdesk/asgi.py
+  s_b6cf0d9c99c5d6::t_fe0c7d7df64f83 1,3,5,7
+docs/adr/0005-gateway-self-hosted-e-capacidades.md
+  s_fd601ef04c597f::t_173d7920caeb17 1-43
+docs/adr/0003-relatorios-assincronos-redis-worker.md
+  s_4f41bb638720c0::t_e1fc96019c638d 1-2,5-26,28-44
+  s_fd601ef04c597f::t_559162a67c8815 27
+  s_fd601ef04c597f::t_68b434928c8f33 3-4
+metrics/results/f3-state-compose-20261223-r3.json
+  s_4f41bb638720c0::t_e1fc96019c638d 1-161
+app/requirements.txt
+  s_4f41bb638720c0::t_e1fc96019c638d 4
+tests/characterization/test_http_contracts.py
+  s_b6cf0d9c99c5d6::t_779d67b1c9cf79 104-105,110-126
+  s_4f41bb638720c0::t_9b81e7fbde2588 2,7-12,15-19,23-41,54-80,82-103,106-109,128-148
+  s_b6cf0d9c99c5d6::t_2e45dd813d6241 1,3-6,13
+  s_4f41bb638720c0::t_e1fc96019c638d 14,20-22,81,127
+  s_b6cf0d9c99c5d6::t_63b20bc2f6258b 42-53
+metrics/results/f3-state-compose-20261223-r1.json
+  s_4f41bb638720c0::t_e1fc96019c638d 1-41
+docs/adr/0004-politica-corporativa-escopo-piloto-simulado.md
+  s_fd601ef04c597f::t_6113ec72ba88eb 1-33
+metrics/results/main-a11770.csv
+  s_b6cf0d9c99c5d6::t_02b6a722729715 1-14
+metrics/results/main-a11770.html
+  s_b6cf0d9c99c5d6::t_1789f6856776e6 1-169
+metrics/results/main-a11770.revision
+  s_b6cf0d9c99c5d6::t_4b5a65b8a44c0a 1
+metrics/results/main-a11770.svg
+  s_b6cf0d9c99c5d6::t_9c8d33b8e7184d 1-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3c93d19a02adb690502d983c26f062cb65745257",
+  "prompts": {},
+  "sessions": {
+    "s_3cbf47a2465e6d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "905798de-22c6-47d9-b2e7-1f4923e86eab",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    },
+    "s_45b8c85bce8f99": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9f5f81cb-61f2-4dd4-be30-ce388c1eedb9",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    },
+    "s_4f41bb638720c0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f126f65-911f-44da-9cbc-5055bb013f24",
+        "model": "unknown"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    },
+    "s_ad18f34b7109b6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "93425e85-f54a-4b0b-82e6-779759728b55",
+        "model": "unknown"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    },
+    "s_b6cf0d9c99c5d6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "05c6c9f7-4cfd-4438-a0e7-83bde1bd7809",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    },
+    "s_fd601ef04c597f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cc6532c7-3152-4d50-bee2-24e9e9d7705b",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    }
+  }
+}
