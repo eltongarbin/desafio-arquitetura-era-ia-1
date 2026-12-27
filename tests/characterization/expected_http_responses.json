@@ -1,0 +1,98 @@
+{
+  "classification": {
+    "ticket_id": "characterization-classification",
+    "category": "product_defect",
+    "priority": "high"
+  },
+  "suggestion": {
+    "ticket_id": "characterization-suggestion",
+    "suggestion": "Olá! Lamento muito que o produto tenha apresentado problema.\n\nCom as imagens, a análise técnica é concluída em até três dias úteis.\n\nConfirmado o defeito, você escolhe entre a troca por um novo ou o reembolso.\n\nA coleta do produto é agendada por nossa conta, sem custo para você.\n\nEnquanto isso, evite novas tentativas de uso para não agravar o problema.\n\nPara agilizar, peço que envie uma foto ou um vídeo curto mostrando o problema.\n\nReforçando o ponto 1: com as imagens, a análise técnica é concluída em até três dias úteis.\n\nReforçando o ponto 2: confirmado o defeito, você escolhe entre a troca por um novo ou o reembolso.\n\nReforçando o ponto 3: a coleta do produto é agendada por nossa conta, sem custo para você.\n\nReforçando o ponto 4: enquanto isso, evite novas tentativas de uso para não agravar o problema.\n\nReforçando o ponto 5: para agilizar, peço que envie uma foto ou um vídeo curto mostrando o problema.\n\nReforçando o ponto 1: com as imagens, a análise técnica é concluída em até três dias úteis.\n\nReforçando o ponto 2: confirmado o defeito, você escolhe entre a troca por um novo ou o reembolso.\n\nReforçando o ponto 3: a coleta do produto é agendada por nossa conta, sem custo para você.\n\nReforçando o ponto 4: enquanto isso, evite novas tentativas de uso para não agravar o problema.\n\nReforçando o ponto 5: para agilizar, peço que envie uma foto ou um vídeo curto mostrando o problema.\n\nReforçando o ponto 1: com as imagens, a análise técnica é concluída em até três dias úteis.\n\nReforçando o ponto 2: confirmado o defeito, você escolhe entre a troca por um novo ou o reembolso.\n\nReforçando o ponto 3: a coleta do produto é agendada por nossa conta, sem custo para você.\n\nReforçando o ponto 4: enquanto isso, evite novas tentativas de uso para não agravar o problema.\n\nReforçando o ponto 5: para agilizar, peço que envie uma foto ou um vídeo curto mostrando o problema.\n\nReforçando o ponto 1: com as imagens, a análise técnica é concluída em até três dias úteis.\n\nReforçando o ponto 2: confirmado o defeito, você escolhe entre a troca por um novo ou o reembolso.\n\nReforçando o ponto 3: a coleta do produto é agendada por nossa conta, sem custo para você.\n\nReforçando o ponto 4: enquanto isso, evite novas tentativas de uso para não agravar o problema.\n\nReforçando o ponto 5: para agilizar, peço que envie uma foto ou um vídeo curto mostrando o problema.\n\nFico à disposição para qualquer outra dúvida. Um abraço, equipe de atendimento."
+  },
+  "extraction": {
+    "ticket_id": "characterization-extraction",
+    "order_number": "#123456",
+    "product": "fone de ouvido bluetooth"
+  },
+  "report": {
+    "start": "2026-08-01",
+    "end": "2026-08-01",
+    "total_tickets": 137,
+    "topics": [
+      {
+        "topic": "Problema no rastreio",
+        "count": 20,
+        "examples": ["TK-00001", "TK-00007", "TK-00008"]
+      },
+      {
+        "topic": "Pedido extraviado",
+        "count": 15,
+        "examples": ["TK-00005", "TK-00006", "TK-00009"]
+      },
+      {
+        "topic": "Troca por tamanho",
+        "count": 11,
+        "examples": ["TK-00015", "TK-00039", "TK-00045"]
+      },
+      {
+        "topic": "Arrependimento de compra",
+        "count": 9,
+        "examples": ["TK-00022", "TK-00034", "TK-00044"]
+      },
+      {
+        "topic": "Estorno pendente",
+        "count": 9,
+        "examples": ["TK-00024", "TK-00033", "TK-00046"]
+      },
+      {
+        "topic": "Outros assuntos",
+        "count": 9,
+        "examples": ["TK-00003", "TK-00011", "TK-00017"]
+      },
+      {
+        "topic": "Pix não reconhecido",
+        "count": 9,
+        "examples": ["TK-00021", "TK-00023", "TK-00050"]
+      },
+      {
+        "topic": "Problema com boleto",
+        "count": 9,
+        "examples": ["TK-00020", "TK-00027", "TK-00029"]
+      },
+      {
+        "topic": "Atraso na entrega",
+        "count": 8,
+        "examples": ["TK-00010", "TK-00025", "TK-00028"]
+      },
+      {
+        "topic": "Defeito de fabricação",
+        "count": 8,
+        "examples": ["TK-00035", "TK-00041", "TK-00071"]
+      },
+      {
+        "topic": "Produto não liga",
+        "count": 8,
+        "examples": ["TK-00018", "TK-00030", "TK-00036"]
+      },
+      {
+        "topic": "Cobrança duplicada",
+        "count": 6,
+        "examples": ["TK-00058", "TK-00099", "TK-00102"]
+      },
+      {
+        "topic": "Produto danificado",
+        "count": 6,
+        "examples": ["TK-00002", "TK-00040", "TK-00048"]
+      },
+      {
+        "topic": "Acesso à conta",
+        "count": 5,
+        "examples": ["TK-00012", "TK-00014", "TK-00072"]
+      },
+      {
+        "topic": "Cupom de desconto",
+        "count": 5,
+        "examples": ["TK-00004", "TK-00107", "TK-00108"]
+      }
+    ]
+  }
+}

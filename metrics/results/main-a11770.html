@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helpdesk architecture metrics - main</title>
+<style>
+:root { color-scheme: light; --surface: #ffffff; --page: #f9f9f9; --ink: #191919; --secondary: #666666; --border: #c2c2c2; --focus: #0e3d7e; }
+:root[data-theme="dark"] { color-scheme: dark; --surface: #191919; --page: #0b0b0b; --ink: #efefef; --secondary: #9c9c9c; --border: #474747; --focus: #338ced; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { width: 100%; min-width: 0; max-width: 1040px; margin: 0 auto; padding: 24px; }
+header { display: flex; width: 100%; min-width: 0; justify-content: space-between; gap: 16px; align-items: center; }
+h1 { min-width: 0; font-size: 1.5rem; line-height: 1.25; margin: 0; }
+button, a { color: var(--focus); }
+button { border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--ink); padding: 8px 12px; font: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.chart-card, .table-card { min-width: 0; margin-top: 20px; padding: 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; }
+.chart-scroll-wrap { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+.chart-scroll-wrap svg { display: block; width: 100%; max-width: 100%; min-width: 0; height: auto; }
+.table-wrap { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+th { color: var(--secondary); font-size: .875rem; }
+caption { text-align: left; font-weight: 600; padding: 0 0 10px; }
+.small { color: var(--secondary); font-size: .875rem; }
+.chart-scroll-hint { display: none; }
+.tooltip { position: fixed; z-index: 10; max-width: min(32rem, calc(100vw - 24px)); padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--ink); box-shadow: 0 2px 10px #0003; pointer-events: none; font-size: .875rem; }
+.tooltip[hidden] { display: none; }
+.skip-link { position: absolute; left: -9999px; } .skip-link:focus { left: 12px; top: 12px; background: var(--surface); padding: 8px; }
+@media (max-width: 600px) {
+  main { padding: 12px; }
+  header { align-items: flex-start; flex-direction: column; }
+  header h1 { width: 100%; overflow-wrap: anywhere; }
+  .chart-card, .table-card { padding: 12px; }
+  .chart-scroll-wrap svg { width: 640px; max-width: none; }
+  table { min-width: 560px; }
+  .chart-scroll-hint { display: block; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#metrics-table">Skip to metrics table</a>
+<main>
+<header><h1>Helpdesk architecture metrics - main</h1><button id="theme-toggle" type="button" aria-pressed="false">Use dark theme</button></header>
+<p class="small">Hover or keyboard-focus any point for module metrics. All values are also available in the table and <a href="main.csv">CSV download</a>.</p>
+<section class="chart-card" aria-label="Architecture metrics scatter plot"><p class="small chart-scroll-hint">On narrow screens, scroll horizontally to view the full chart.</p><div class="chart-scroll-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 700" class="architecture-chart" role="group" aria-labelledby="chart-title chart-description" data-theme="light">
+<style>
+svg { color-scheme: light; --surface: #ffffff; --ink: #191919; --secondary: #666666; --grid: #e7e7e7; --axis: #c2c2c2; --point: #257de0; --sequence: #666666; }
+svg[data-theme="dark"] { color-scheme: dark; --surface: #191919; --ink: #efefef; --secondary: #9c9c9c; --grid: #303030; --axis: #474747; --point: #338ced; --sequence: #9c9c9c; }
+text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink); }
+.secondary { fill: var(--secondary); } .grid { stroke: var(--grid); stroke-width: 1; }
+.axis { stroke: var(--axis); stroke-width: 1; }
+.sequence { stroke: var(--sequence); stroke-width: 2; stroke-dasharray: 7 5; fill: none; }
+.point-mark { fill: var(--point); stroke: var(--surface); stroke-width: 2; transition: r 120ms ease; }
+.point:hover .point-mark, .point:focus .point-mark { r: 7px; }
+.point { cursor: pointer; outline: none; } .point:focus .point-mark { stroke: var(--ink); }
+.point-hit { fill: transparent; pointer-events: all; }
+.leader { stroke: var(--secondary); stroke-width: 1; }
+.collision-leader { stroke: var(--secondary); stroke-width: 1; stroke-dasharray: 3 3; }
+@media (prefers-reduced-motion: reduce) { .point-mark { transition: none; } }
+</style>
+<title id="chart-title">Helpdesk architecture metrics - main</title>
+<desc id="chart-description">Scatter plot of module abstractness (A) against instability (I). Hover or focus a point for its metrics; the accessible table below contains every value.</desc>
+<rect width="960" height="700" fill="var(--surface)"/>
+<text x="110" y="44" font-size="24" font-weight="650">Helpdesk architecture metrics - main</text>
+<text x="110" y="72" font-size="14" class="secondary">Each point is a Python module · Main Sequence: A + I = 1</text>
+<line x1="110.00" y1="110" x2="110.00" y2="570" class="grid"/>
+<line x1="110" y1="570.00" x2="900" y2="570.00" class="grid"/>
+<text x="110.00" y="595" font-size="12" text-anchor="middle" class="secondary">0.0</text>
+<text x="94" y="574.00" font-size="12" text-anchor="end" class="secondary">0.0</text>
+<line x1="268.00" y1="110" x2="268.00" y2="570" class="grid"/>
+<line x1="110" y1="478.00" x2="900" y2="478.00" class="grid"/>
+<text x="268.00" y="595" font-size="12" text-anchor="middle" class="secondary">0.2</text>
+<text x="94" y="482.00" font-size="12" text-anchor="end" class="secondary">0.2</text>
+<line x1="426.00" y1="110" x2="426.00" y2="570" class="grid"/>
+<line x1="110" y1="386.00" x2="900" y2="386.00" class="grid"/>
+<text x="426.00" y="595" font-size="12" text-anchor="middle" class="secondary">0.4</text>
+<text x="94" y="390.00" font-size="12" text-anchor="end" class="secondary">0.4</text>
+<line x1="584.00" y1="110" x2="584.00" y2="570" class="grid"/>
+<line x1="110" y1="294.00" x2="900" y2="294.00" class="grid"/>
+<text x="584.00" y="595" font-size="12" text-anchor="middle" class="secondary">0.6</text>
+<text x="94" y="298.00" font-size="12" text-anchor="end" class="secondary">0.6</text>
+<line x1="742.00" y1="110" x2="742.00" y2="570" class="grid"/>
+<line x1="110" y1="202.00" x2="900" y2="202.00" class="grid"/>
+<text x="742.00" y="595" font-size="12" text-anchor="middle" class="secondary">0.8</text>
+<text x="94" y="206.00" font-size="12" text-anchor="end" class="secondary">0.8</text>
+<line x1="900.00" y1="110" x2="900.00" y2="570" class="grid"/>
+<line x1="110" y1="110.00" x2="900" y2="110.00" class="grid"/>
+<text x="900.00" y="595" font-size="12" text-anchor="middle" class="secondary">1.0</text>
+<text x="94" y="114.00" font-size="12" text-anchor="end" class="secondary">1.0</text>
+<line x1="110" y1="570" x2="900" y2="570" class="axis"/>
+<line x1="110" y1="110" x2="110" y2="570" class="axis"/>
+<line x1="110.00" y1="110.00" x2="900.00" y2="570.00" class="sequence"/>
+<text x="892" y="532.40" font-size="12" text-anchor="end" class="secondary">Main Sequence</text>
+<text x="505.00" y="628" font-size="14" text-anchor="middle">Instability (I)</text>
+<text x="30" y="340.00" font-size="14" text-anchor="middle" transform="rotate(-90 30 340.00)">Abstractness (A)</text>
+<line x1="370.70" y1="570.00" x2="370.70" y2="538.00" class="collision-leader" data-component="extraction" data-anchor="classification" aria-hidden="true"/>
+<line x1="900.00" y1="570.00" x2="868.00" y2="538.00" class="collision-leader" data-component="llm" data-anchor="asgi" aria-hidden="true"/>
+<line x1="900.00" y1="570.00" x2="836.00" y2="538.00" class="collision-leader" data-component="report_worker" data-anchor="asgi" aria-hidden="true"/>
+<line x1="370.70" y1="570.00" x2="338.70" y2="538.00" class="collision-leader" data-component="suggestion" data-anchor="classification" aria-hidden="true"/>
+<line x1="900.00" y1="570.00" x2="868.00" y2="506.00" class="collision-leader" data-component="sync_runtime" data-anchor="asgi" aria-hidden="true"/>
+<g class="point" tabindex="0" role="img" aria-label="asgi | Ca 0 | Ce 9 | I 1.00 | A 0.00 | D 0.00"><title>asgi | Ca 0 | Ce 9 | I 1.00 | A 0.00 | D 0.00</title><circle class="point-hit" cx="900.00" cy="570.00" r="14"/><circle class="point-mark" cx="900.00" cy="570.00" r="6"/></g>
+<g class="point" tabindex="0" role="img" aria-label="classification | Ca 2 | Ce 1 | I 0.33 | A 0.00 | D 0.67"><title>classification | Ca 2 | Ce 1 | I 0.33 | A 0.00 | D 0.67</title><circle class="point-hit" cx="370.70" cy="570.00" r="14"/><circle class="point-mark" cx="370.70" cy="570.00" r="6"/></g>
+<g class="point" tabindex="0" role="img" aria-label="config | Ca 4 | Ce 0 | I 0.00 | A 0.50 | D 0.50"><title>config | Ca 4 | Ce 0 | I 0.00 | A 0.50 | D 0.50</title><circle class="point-hit" cx="110.00" cy="340.00" r="14"/><circle class="point-mark" cx="110.00" cy="340.00" r="6"/></g>
+<g class="point" tabindex="0" role="img" aria-label="extraction | Ca 2 | Ce 1 | I 0.33 | A 0.00 | D 0.67"><title>extraction | Ca 2 | Ce 1 | I 0.33 | A 0.00 | D 0.67</title><circle class="point-hit" cx="370.70" cy="538.00" r="14"/><circle class="point-mark" cx="370.70" cy="538.00" r="6"/></g>
+<g class="point" tabindex="0" role="img" aria-label="gateway_adapter | Ca 3 | Ce 2 | I 0.40 | A 0.00 | D 0.60"><title>gateway_adapter | Ca 3 | Ce 2 | I 0.40 | A 0.00 | D 0.60</title><circle class="point-hit" cx="426.00" cy="570.00" r="14"/><circle class="point-mark" cx="426.00" cy="570.00" r="6"/></g>
+<g class="point" tabindex="0" role="img" aria-label="llm | Ca 0 | Ce 1 | I 1.00 | A 0.00 | D 0.00"><title>llm | Ca 0 | Ce 1 | I 1.00 | A 0.00 | D 0.00</title><circle class="point-hit" cx="868.00" cy="538.00" r="14"/><circle class="point-mark" cx="868.00" cy="538.00" r="6"/></g>
+<g class="point" tabindex="0" role="img" aria-label="main | Ca 2 | Ce 5 | I 0.71 | A 0.00 | D 0.29"><title>main | Ca 2 | Ce 5 | I 0.71 | A 0.00 | D 0.29</title><circle class="point-hit" cx="670.90" cy="570.00" r="14"/><circle class="point-mark" cx="670.90" cy="570.00" r="6"/></g>
+<g class="point" tabindex="0" role="img" aria-label="ports | Ca 10 | Ce 0 | I 0.00 | A 0.25 | D 0.75"><title>ports | Ca 10 | Ce 0 | I 0.00 | A 0.25 | D 0.75</title><circle class="point-hit" cx="110.00" cy="455.00" r="14"/><circle class="point-mark" cx="110.00" cy="455.00" r="6"/></g>
+<g class="point" tabindex="0" role="img" aria-label="report | Ca 3 | Ce 1 | I 0.25 | A 0.00 | D 0.75"><title>report | Ca 3 | Ce 1 | I 0.25 | A 0.00 | D 0.75</title><circle class="point-hit" cx="307.50" cy="570.00" r="14"/><circle class="point-mark" cx="307.50" cy="570.00" r="6"/></g>
+<g class="point" tabindex="0" role="img" aria-label="report_jobs | Ca 2 | Ce 0 | I 0.00 | A 0.00 | D 1.00"><title>report_jobs | Ca 2 | Ce 0 | I 0.00 | A 0.00 | D 1.00</title><circle class="point-hit" cx="110.00" cy="570.00" r="14"/><circle class="point-mark" cx="110.00" cy="570.00" r="6"/></g>
+<line x1="110.00" y1="570.00" x2="124.00" y2="560.00" class="leader"/><text x="124.00" y="557.00" font-size="12" text-anchor="start">report_jobs</text>
+<g class="point" tabindex="0" role="img" aria-label="report_worker | Ca 0 | Ce 5 | I 1.00 | A 0.00 | D 0.00"><title>report_worker | Ca 0 | Ce 5 | I 1.00 | A 0.00 | D 0.00</title><circle class="point-hit" cx="836.00" cy="538.00" r="14"/><circle class="point-mark" cx="836.00" cy="538.00" r="6"/></g>
+<g class="point" tabindex="0" role="img" aria-label="suggestion | Ca 2 | Ce 1 | I 0.33 | A 0.00 | D 0.67"><title>suggestion | Ca 2 | Ce 1 | I 0.33 | A 0.00 | D 0.67</title><circle class="point-hit" cx="338.70" cy="538.00" r="14"/><circle class="point-mark" cx="338.70" cy="538.00" r="6"/></g>
+<g class="point" tabindex="0" role="img" aria-label="sync_runtime | Ca 0 | Ce 4 | I 1.00 | A 0.00 | D 0.00"><title>sync_runtime | Ca 0 | Ce 4 | I 1.00 | A 0.00 | D 0.00</title><circle class="point-hit" cx="868.00" cy="506.00" r="14"/><circle class="point-mark" cx="868.00" cy="506.00" r="6"/></g>
+</svg>
+</div></section>
+<div id="chart-tooltip" class="tooltip" role="tooltip" hidden></div>
+<section class="table-card"><div class="table-wrap"><table id="metrics-table"><caption>Module metrics</caption><thead><tr><th scope="col">component</th><th scope="col">ca</th><th scope="col">ce</th><th scope="col">i</th><th scope="col">a</th><th scope="col">d</th></tr></thead><tbody><tr><td>asgi</td><td>0</td><td>9</td><td>1.00</td><td>0.00</td><td>0.00</td></tr>
+<tr><td>classification</td><td>2</td><td>1</td><td>0.33</td><td>0.00</td><td>0.67</td></tr>
+<tr><td>config</td><td>4</td><td>0</td><td>0.00</td><td>0.50</td><td>0.50</td></tr>
+<tr><td>extraction</td><td>2</td><td>1</td><td>0.33</td><td>0.00</td><td>0.67</td></tr>
+<tr><td>gateway_adapter</td><td>3</td><td>2</td><td>0.40</td><td>0.00</td><td>0.60</td></tr>
+<tr><td>llm</td><td>0</td><td>1</td><td>1.00</td><td>0.00</td><td>0.00</td></tr>
+<tr><td>main</td><td>2</td><td>5</td><td>0.71</td><td>0.00</td><td>0.29</td></tr>
+<tr><td>ports</td><td>10</td><td>0</td><td>0.00</td><td>0.25</td><td>0.75</td></tr>
+<tr><td>report</td><td>3</td><td>1</td><td>0.25</td><td>0.00</td><td>0.75</td></tr>
+<tr><td>report_jobs</td><td>2</td><td>0</td><td>0.00</td><td>0.00</td><td>1.00</td></tr>
+<tr><td>report_worker</td><td>0</td><td>5</td><td>1.00</td><td>0.00</td><td>0.00</td></tr>
+<tr><td>suggestion</td><td>2</td><td>1</td><td>0.33</td><td>0.00</td><td>0.67</td></tr>
+<tr><td>sync_runtime</td><td>0</td><td>4</td><td>1.00</td><td>0.00</td><td>0.00</td></tr></tbody></table></div></section>
+</main>
+<script>
+const toggle = document.getElementById('theme-toggle');
+const chart = document.querySelector('.architecture-chart');
+const tooltip = document.getElementById('chart-tooltip');
+toggle.addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  chart?.setAttribute('data-theme', dark ? 'dark' : 'light');
+  toggle.setAttribute('aria-pressed', String(dark));
+  toggle.textContent = dark ? 'Use light theme' : 'Use dark theme';
+});
+function showTooltip(point, pointerEvent) {
+  tooltip.textContent = point.getAttribute('aria-label') || '';
+  point.setAttribute('aria-describedby', 'chart-tooltip');
+  tooltip.hidden = false;
+  const bounds = point.getBoundingClientRect();
+  const x = pointerEvent ? pointerEvent.clientX : bounds.left + bounds.width / 2;
+  const y = pointerEvent ? pointerEvent.clientY : bounds.top;
+  const left = Math.min(window.innerWidth - tooltip.offsetWidth - 12, Math.max(12, x + 12));
+  const top = Math.min(window.innerHeight - tooltip.offsetHeight - 12, Math.max(12, y + 12));
+  tooltip.style.left = `${left}px`;
+  tooltip.style.top = `${top}px`;
+}
+function hideTooltip(point) {
+  if (document.activeElement !== point) tooltip.hidden = true;
+}
+chart?.querySelectorAll('.point').forEach((point) => {
+  point.addEventListener('pointerenter', (event) => showTooltip(point, event));
+  point.addEventListener('pointermove', (event) => showTooltip(point, event));
+  point.addEventListener('pointerleave', () => hideTooltip(point));
+  point.addEventListener('focus', () => showTooltip(point));
+  point.addEventListener('blur', () => { tooltip.hidden = true; });
+});
+</script>
+</body>
+</html>

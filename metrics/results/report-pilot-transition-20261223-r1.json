@@ -1,0 +1,400 @@
+{
+  "candidate_source": {},
+  "candidate_source_sha256": null,
+  "criteria_failures": [
+    "native-transition.criteria.all_report_requests_returned_200"
+  ],
+  "criteria_summary": {
+    "fail": 1,
+    "not_applicable": 0,
+    "pass": 3
+  },
+  "error": null,
+  "finished_at": "2026-12-23T14:31:25.972003+00:00",
+  "git_head_end": "e463d22f70efc50f23b0fedd57fab306eb3a3ebb",
+  "git_head_start": "e463d22f70efc50f23b0fedd57fab306eb3a3ebb",
+  "git_head_unchanged": true,
+  "limitations": [
+    "All requests use the local provider fake and synthetic test requests; no real provider or staging was contacted.",
+    "Fake-provider outputs do not establish semantic quality against an approved ground-truth set.",
+    "Local process restart and two-instance observations do not establish production durability or coordination.",
+    "The report comparison measures only the local synthetic dataset.",
+    "The native-transition suite estimates the bundled synchronous v1-to-v2 change and cannot isolate gateway causality."
+  ],
+  "results": {
+    "native-transition": {
+      "baseline": {
+        "commit": "40d29e04b1cb4dcb6d7022f18b4db1b12c349349",
+        "runtime": "helpdesk.main:app",
+        "source_sha256": "19a3216ab2bc9eef5662c9d77f3642e4183ba56427c43dfd0b6b79445565600e",
+        "tree": "fac88582c2c81598894969eb4b4da4d31aad2088"
+      },
+      "candidate": {
+        "commit": "e463d22f70efc50f23b0fedd57fab306eb3a3ebb",
+        "runtime": "helpdesk.sync_runtime:app",
+        "source_sha256": "6fe76be977f3a39301398092cce3192fb6da4bbc7a03062040403e7f2ce0bdb9",
+        "tree": "897561f0412685a6347133b3b41fb2ddb67a99db"
+      },
+      "criteria": {
+        "all_report_requests_returned_200": "fail",
+        "datasets_identical": "pass",
+        "shared_edge_fake_dataset_identical": "pass",
+        "synchronous_report_route_identical": "pass"
+      },
+      "interpretation": "This comparison estimates the bundled native synchronous v1-to-v2 transition on the same synthetic local workload. The app topology and inference path differ by design, so the result cannot isolate gateway causality. HTTP 504 remains a failed synchronous response even if provider-fake calls finish afterward. Image builds run without network access, inference URLs are checked against the local fake-provider, and only loopback ports are published.",
+      "paired_runs": [
+        {
+          "arm": "v1-coupled",
+          "dataset_sha256": "3a417fbae03ab412f34d797be1f1f801d3aff1905d7711193ad4e5df397e30d4",
+          "dataset_ticket_rows": 5000,
+          "http": {
+            "content_type": "text/html",
+            "latency_seconds": 29.646,
+            "status": 504
+          },
+          "image_ids": {
+            "image_0": "522bd806f93fe3b52313c6a4b1718190f7699f1949e0bc86fa473fa1ce978e33",
+            "image_1": "5b9521219881a494ebcb7cd2c207d806215a71e0d230aa3022905fbe93d5b957",
+            "image_2": "65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10"
+          },
+          "order_in_pair": 1,
+          "period": {
+            "end": "2026-08-31",
+            "start": "2026-08-01"
+          },
+          "provider_calls_11s_after_edge_response": {
+            "by_provider_model_task_status": [
+              {
+                "count": 4,
+                "model": "claude-fake-large",
+                "provider": "anthropic",
+                "status": "200",
+                "task": "topics"
+              },
+              {
+                "count": 1,
+                "model": "claude-fake-large",
+                "provider": "anthropic",
+                "status": "pending",
+                "task": "topics"
+              }
+            ],
+            "duration_ms": {
+              "count": 4,
+              "max": 9833,
+              "median": 9832,
+              "min": 9230
+            },
+            "total": 5,
+            "unfinished_at_observation": 1
+          },
+          "provider_calls_at_edge_response": {
+            "by_provider_model_task_status": [
+              {
+                "count": 3,
+                "model": "claude-fake-large",
+                "provider": "anthropic",
+                "status": "200",
+                "task": "topics"
+              },
+              {
+                "count": 1,
+                "model": "claude-fake-large",
+                "provider": "anthropic",
+                "status": "pending",
+                "task": "topics"
+              }
+            ],
+            "duration_ms": {
+              "count": 3,
+              "max": 9833,
+              "median": 9832,
+              "min": 9829
+            },
+            "total": 4,
+            "unfinished_at_observation": 1
+          },
+          "repetition": 1,
+          "runtime": "helpdesk.main:app",
+          "shared_edge_fake_dataset_sha256": "579f4281e3901e96a153f102848f799f4ec788a913531b2fdd4be32876ff89bc",
+          "source": {
+            "commit": "40d29e04b1cb4dcb6d7022f18b4db1b12c349349",
+            "runtime": "helpdesk.main:app",
+            "source_sha256": "19a3216ab2bc9eef5662c9d77f3642e4183ba56427c43dfd0b6b79445565600e",
+            "tree": "fac88582c2c81598894969eb4b4da4d31aad2088"
+          },
+          "source_sha256": "19a3216ab2bc9eef5662c9d77f3642e4183ba56427c43dfd0b6b79445565600e"
+        },
+        {
+          "arm": "v2-decoupled",
+          "dataset_sha256": "3a417fbae03ab412f34d797be1f1f801d3aff1905d7711193ad4e5df397e30d4",
+          "dataset_ticket_rows": 5000,
+          "http": {
+            "content_type": "text/html",
+            "latency_seconds": 29.627,
+            "status": 504
+          },
+          "image_ids": {
+            "image_0": "522bd806f93fe3b52313c6a4b1718190f7699f1949e0bc86fa473fa1ce978e33",
+            "image_1": "65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+            "image_2": "f4f0dd1d90a603fe74790ff063b20b03b75b83ad3f83cf1e1449454e624be405",
+            "image_3": "32bcf0b8bf01f45fc3b77f83c8b0585f876f7ca1c6a3957d22c5432095faf418"
+          },
+          "order_in_pair": 2,
+          "period": {
+            "end": "2026-08-31",
+            "start": "2026-08-01"
+          },
+          "provider_calls_11s_after_edge_response": {
+            "by_provider_model_task_status": [
+              {
+                "count": 32,
+                "model": "claude-fake-large",
+                "provider": "anthropic",
+                "status": "200",
+                "task": "topics"
+              },
+              {
+                "count": 2,
+                "model": "claude-fake-large",
+                "provider": "anthropic",
+                "status": "pending",
+                "task": "topics"
+              }
+            ],
+            "duration_ms": {
+              "count": 32,
+              "max": 9852,
+              "median": 9826,
+              "min": 9227
+            },
+            "total": 34,
+            "unfinished_at_observation": 2
+          },
+          "provider_calls_at_edge_response": {
+            "by_provider_model_task_status": [
+              {
+                "count": 24,
+                "model": "claude-fake-large",
+                "provider": "anthropic",
+                "status": "200",
+                "task": "topics"
+              },
+              {
+                "count": 8,
+                "model": "claude-fake-large",
+                "provider": "anthropic",
+                "status": "pending",
+                "task": "topics"
+              }
+            ],
+            "duration_ms": {
+              "count": 24,
+              "max": 9852,
+              "median": 9826,
+              "min": 9227
+            },
+            "total": 32,
+            "unfinished_at_observation": 8
+          },
+          "repetition": 1,
+          "runtime": "helpdesk.sync_runtime:app",
+          "shared_edge_fake_dataset_sha256": "579f4281e3901e96a153f102848f799f4ec788a913531b2fdd4be32876ff89bc",
+          "source": {
+            "commit": "e463d22f70efc50f23b0fedd57fab306eb3a3ebb",
+            "runtime": "helpdesk.sync_runtime:app",
+            "source_sha256": "6fe76be977f3a39301398092cce3192fb6da4bbc7a03062040403e7f2ce0bdb9",
+            "tree": "897561f0412685a6347133b3b41fb2ddb67a99db"
+          },
+          "source_sha256": "6fe76be977f3a39301398092cce3192fb6da4bbc7a03062040403e7f2ce0bdb9"
+        },
+        {
+          "arm": "v2-decoupled",
+          "dataset_sha256": "3a417fbae03ab412f34d797be1f1f801d3aff1905d7711193ad4e5df397e30d4",
+          "dataset_ticket_rows": 5000,
+          "http": {
+            "content_type": "text/html",
+            "latency_seconds": 29.649,
+            "status": 504
+          },
+          "image_ids": {
+            "image_0": "65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+            "image_1": "f4f0dd1d90a603fe74790ff063b20b03b75b83ad3f83cf1e1449454e624be405",
+            "image_2": "32bcf0b8bf01f45fc3b77f83c8b0585f876f7ca1c6a3957d22c5432095faf418",
+            "image_3": "522bd806f93fe3b52313c6a4b1718190f7699f1949e0bc86fa473fa1ce978e33"
+          },
+          "order_in_pair": 1,
+          "period": {
+            "end": "2026-08-31",
+            "start": "2026-08-01"
+          },
+          "provider_calls_11s_after_edge_response": {
+            "by_provider_model_task_status": [
+              {
+                "count": 32,
+                "model": "claude-fake-large",
+                "provider": "anthropic",
+                "status": "200",
+                "task": "topics"
+              },
+              {
+                "count": 2,
+                "model": "claude-fake-large",
+                "provider": "anthropic",
+                "status": "pending",
+                "task": "topics"
+              }
+            ],
+            "duration_ms": {
+              "count": 32,
+              "max": 9853,
+              "median": 9826,
+              "min": 9226
+            },
+            "total": 34,
+            "unfinished_at_observation": 2
+          },
+          "provider_calls_at_edge_response": {
+            "by_provider_model_task_status": [
+              {
+                "count": 24,
+                "model": "claude-fake-large",
+                "provider": "anthropic",
+                "status": "200",
+                "task": "topics"
+              },
+              {
+                "count": 8,
+                "model": "claude-fake-large",
+                "provider": "anthropic",
+                "status": "pending",
+                "task": "topics"
+              }
+            ],
+            "duration_ms": {
+              "count": 24,
+              "max": 9853,
+              "median": 9827,
+              "min": 9226
+            },
+            "total": 32,
+            "unfinished_at_observation": 8
+          },
+          "repetition": 2,
+          "runtime": "helpdesk.sync_runtime:app",
+          "shared_edge_fake_dataset_sha256": "579f4281e3901e96a153f102848f799f4ec788a913531b2fdd4be32876ff89bc",
+          "source": {
+            "commit": "e463d22f70efc50f23b0fedd57fab306eb3a3ebb",
+            "runtime": "helpdesk.sync_runtime:app",
+            "source_sha256": "6fe76be977f3a39301398092cce3192fb6da4bbc7a03062040403e7f2ce0bdb9",
+            "tree": "897561f0412685a6347133b3b41fb2ddb67a99db"
+          },
+          "source_sha256": "6fe76be977f3a39301398092cce3192fb6da4bbc7a03062040403e7f2ce0bdb9"
+        },
+        {
+          "arm": "v1-coupled",
+          "dataset_sha256": "3a417fbae03ab412f34d797be1f1f801d3aff1905d7711193ad4e5df397e30d4",
+          "dataset_ticket_rows": 5000,
+          "http": {
+            "content_type": "text/html",
+            "latency_seconds": 29.632,
+            "status": 504
+          },
+          "image_ids": {
+            "image_0": "522bd806f93fe3b52313c6a4b1718190f7699f1949e0bc86fa473fa1ce978e33",
+            "image_1": "65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+            "image_2": "5b9521219881a494ebcb7cd2c207d806215a71e0d230aa3022905fbe93d5b957"
+          },
+          "order_in_pair": 2,
+          "period": {
+            "end": "2026-08-31",
+            "start": "2026-08-01"
+          },
+          "provider_calls_11s_after_edge_response": {
+            "by_provider_model_task_status": [
+              {
+                "count": 4,
+                "model": "claude-fake-large",
+                "provider": "anthropic",
+                "status": "200",
+                "task": "topics"
+              },
+              {
+                "count": 1,
+                "model": "claude-fake-large",
+                "provider": "anthropic",
+                "status": "pending",
+                "task": "topics"
+              }
+            ],
+            "duration_ms": {
+              "count": 4,
+              "max": 9830,
+              "median": 9827,
+              "min": 9231
+            },
+            "total": 5,
+            "unfinished_at_observation": 1
+          },
+          "provider_calls_at_edge_response": {
+            "by_provider_model_task_status": [
+              {
+                "count": 3,
+                "model": "claude-fake-large",
+                "provider": "anthropic",
+                "status": "200",
+                "task": "topics"
+              },
+              {
+                "count": 1,
+                "model": "claude-fake-large",
+                "provider": "anthropic",
+                "status": "pending",
+                "task": "topics"
+              }
+            ],
+            "duration_ms": {
+              "count": 3,
+              "max": 9830,
+              "median": 9827,
+              "min": 9827
+            },
+            "total": 4,
+            "unfinished_at_observation": 1
+          },
+          "repetition": 2,
+          "runtime": "helpdesk.main:app",
+          "shared_edge_fake_dataset_sha256": "579f4281e3901e96a153f102848f799f4ec788a913531b2fdd4be32876ff89bc",
+          "source": {
+            "commit": "40d29e04b1cb4dcb6d7022f18b4db1b12c349349",
+            "runtime": "helpdesk.main:app",
+            "source_sha256": "19a3216ab2bc9eef5662c9d77f3642e4183ba56427c43dfd0b6b79445565600e",
+            "tree": "fac88582c2c81598894969eb4b4da4d31aad2088"
+          },
+          "source_sha256": "19a3216ab2bc9eef5662c9d77f3642e4183ba56427c43dfd0b6b79445565600e"
+        }
+      ],
+      "repetitions": 2,
+      "shared_inputs": {
+        "dataset_sha256": "3a417fbae03ab412f34d797be1f1f801d3aff1905d7711193ad4e5df397e30d4",
+        "dataset_ticket_rows": 5000,
+        "edge_read_timeout_seconds": 30,
+        "files": [
+          "data/tickets.jsonl",
+          "edge/nginx.conf",
+          "provider-fake/.dockerignore",
+          "provider-fake/Dockerfile",
+          "provider-fake/app/__init__.py",
+          "provider-fake/app/main.py",
+          "provider-fake/app/tasks.py",
+          "provider-fake/requirements.txt"
+        ],
+        "sha256": "579f4281e3901e96a153f102848f799f4ec788a913531b2fdd4be32876ff89bc",
+        "synchronous_report_route_source_sha256": "bb8535d83c721761e11e5c9e3e06b621ee2ee46de1e31b777f77b36a8146df62"
+      }
+    }
+  },
+  "schema_version": 2,
+  "started_at": "2026-12-23T14:27:14.513252+00:00",
+  "suite": "native-transition"
+}

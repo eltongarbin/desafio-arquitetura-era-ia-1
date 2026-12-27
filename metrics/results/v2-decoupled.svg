@@ -14,10 +14,10 @@ text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(
 .collision-leader { stroke: var(--secondary); stroke-width: 1; stroke-dasharray: 3 3; }
 @media (prefers-reduced-motion: reduce) { .point-mark { transition: none; } }
 </style>
-<title id="chart-title">Architecture metrics</title>
+<title id="chart-title">Helpdesk architecture metrics - v2-decoupled</title>
 <desc id="chart-description">Scatter plot of module abstractness (A) against instability (I). Hover or focus a point for its metrics; the accessible table below contains every value.</desc>
 <rect width="960" height="700" fill="var(--surface)"/>
-<text x="110" y="44" font-size="24" font-weight="650">Architecture metrics</text>
+<text x="110" y="44" font-size="24" font-weight="650">Helpdesk architecture metrics - v2-decoupled</text>
 <text x="110" y="72" font-size="14" class="secondary">Each point is a Python module · Main Sequence: A + I = 1</text>
 <line x1="110.00" y1="110" x2="110.00" y2="570" class="grid"/>
 <line x1="110" y1="570.00" x2="900" y2="570.00" class="grid"/>

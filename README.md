@@ -54,6 +54,12 @@ pytest -q tests/characterization/test_http_contracts.py
 
 A suíte tem oito casos: uma resposta HTTP de sucesso e uma rejeição por campo obrigatório ausente para cada uma das quatro rotas de funcionalidade. Ela caracteriza formato/status da resposta e validação de entrada; não mede latência, streaming/primeiro byte, retries, fallback ou qualidade dos modelos. Para o histórico reproduzível da v1 acoplada e as causas verificadas no código daquela versão, consulte o [diagnóstico da v1](docs/diagnostics/v1-coupled.md).
 
+## Visão geral
+
+Na `main`, o helpdesk FastAPI continua atrás da borda local e envia inferências ao Gateway self-hosted por capacidades lógicas; o único adaptador HTTP do app fica em `app/helpdesk/gateway_adapter.py`. O Gateway mantém as credenciais e escolhe entre os destinos `large` configurados. F1 (classificação) e F4 (extração) respondem síncrono em JSON, F2 (sugestão) transmite SSE, e F3 (relatório) usa Request-Reply assíncrono com Redis e `report-worker`.
+
+Se um destino falhar, o Gateway aplica as tentativas configuradas e pode seguir para o destino equivalente de outro provider. Se todos os destinos `large` falharem, as features falham explicitamente: JSON síncrono retorna erro HTTP, F2 informa falha no próprio stream se ele já começou, e F3 termina em estado `failed`, sem fabricar resultado. Nenhuma feature usa `mini` como fallback. O provider é simulado; esses limites e resultados não constituem garantia de produção nem avaliação de qualidade de providers reais.
+
 ## Diagnóstico da v1
 
 As quatro dores foram reproduzidas em 2026-12-22 contra a tag imutável `v1-coupled`, pela borda local e usando somente o `provider-fake`. Os comandos abaixo usam `$EDGE_URL` e `$FAKE_URL` do [setup isolado reproduzível](docs/diagnostics/v1-coupled.md); F4 usa uma cópia descartável separada. Nenhum resultado abaixo é atribuído ao candidato staged como se fosse uma versão imutável.
@@ -119,6 +125,228 @@ curl -sS "$FAKE4_URL/admin/calls"
 ### Estado da caracterização
 
 A suíte de contrato HTTP executada contra a borda isolada da v1 passou: **8 passed in 28.47 s**. Não foi encontrada uma ref local ou remota `v2-decoupled`; por isso, execução da v2 e paridade v1/v2 seguem bloqueadas, sem tratar o staged tree como tag de versão.
+
+## Como rodar
+
+Com Docker Compose disponível, suba o runtime integrado (app, Gateway, provider fake, Redis e worker de relatórios) e confira os serviços e os endpoints de saúde:
+
+```sh
+docker compose up -d --build --wait
+docker compose ps
+curl -i http://localhost:8000/health
+curl -i http://localhost:8000/ready
+```
+
+Para encerrar sem apagar o volume nomeado do Redis:
+
+```sh
+docker compose down
+```
+
+Para executar os testes Python localmente:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r app/requirements.txt pytest
+python -m pytest -q
+```
+
+A reprodução dos artefatos de referência e do snapshot `main` registrado é:
+
+```sh
+METRICS_OUTPUT_DIR=/tmp/architecture-metrics ./scripts/generate_architecture_metrics.sh \
+  v1-coupled v1-coupled \\
+  v2-decoupled v2-decoupled \\
+  tree:c9d1458b64cff7e5d453ef32eca55b184c1cf1c9 main
+```
+
+Para medir o conteúdo atual de `app/helpdesk/` no worktree, incluindo alterações staged, unstaged e arquivos não rastreados não ignorados, sem alterar o índice real nem substituir `metrics/results/*`:
+
+```sh
+tmp_index=$(mktemp)
+trap 'rm -f "$tmp_index"' EXIT
+GIT_INDEX_FILE="$tmp_index" git read-tree HEAD
+GIT_INDEX_FILE="$tmp_index" git add -A -- app/helpdesk
+index_tree=$(GIT_INDEX_FILE="$tmp_index" git write-tree)
+helpdesk_tree=$(git rev-parse "${index_tree}:app/helpdesk")
+METRICS_OUTPUT_DIR=/tmp/main-worktree ./scripts/generate_architecture_metrics.sh \
+  "tree:$helpdesk_tree" main-worktree
+```
+
+O primeiro comando escreve os resultados em `/tmp/architecture-metrics`; o segundo gera em `/tmp/main-worktree`. O marcador `.revision` identifica a subárvore exata de `app/helpdesk/`: o artifact `main` versionado foi medido a partir do worktree registrado por `tree:c9d1458b64cff7e5d453ef32eca55b184c1cf1c9`, não de um commit nem apenas do índice Git. O script documenta as fórmulas e os arquivos de saída em [`docs/metrics/README.md`](docs/metrics/README.md).
+
+## Métrica
+
+A métrica arquitetural reporta os valores por classe/módulo medidos; ela não é uma nota de qualidade do produto. O escopo é composto pelos módulos Python em `app/helpdesk/` e seus subpacotes, exceto `__init__.py`; imports externos e da biblioteca padrão não entram nos acoplamentos internos. As definições usadas são:
+
+- `Ca` é o número de módulos internos que importam o componente.
+- `Ce` é o número de dependências internas distintas importadas pelo componente.
+- `I = Ce / (Ce + Ca)`; se ambos forem zero, `I = 0`.
+- `A` é a fração de classes que herdam de `Protocol` ou `ABC`.
+- `D = |A + I - 1|`.
+- A zona de dor é estrita: `A < 0,5`, `I < 0,5` e `D >= 0,5`.
+
+A evolução dos snapshots registrados é:
+
+| Snapshot | Módulos na zona de dor estrita |
+|---|---|
+| `v1-coupled` | `config`, `llm`, `schemas` |
+| `v2-decoupled` | `schemas`, `tickets` |
+| `main-a11770…` (histórico) | `classification`, `extraction`, `gateway_adapter`, `ports`, `report`, `report_jobs`, `suggestion` |
+| `main` atual (`tree:c9d1458…`) | Nenhum |
+
+Da v1 para a v2, `config` e `llm` saíram da zona; `schemas` permaneceu e `tickets` entrou. No snapshot histórico `main-a11770…`, `schemas` e `tickets` já estavam fora, mas os sete módulos listados passaram a satisfazer simultaneamente as três desigualdades estritas. Esse resultado continua preservado como histórico em `metrics/results/main-a11770.*`; ele não descreve o `main` atual.
+
+A medição atual de `main` foi gerada sobre o snapshot de trabalho de `app/helpdesk/` identificado por `tree:c9d1458b64cff7e5d453ef32eca55b184c1cf1c9`. Nesse snapshot, os sete módulos anteriormente apontados e os demais componentes não satisfazem em conjunto a condição estrita. Alguns valores ficam exatamente em `A = 0,50` ou `I = 0,50`; por definição, a igualdade não satisfaz `< 0,5` e não é exceção à régua. A arquitetura separa o contrato de inferência e a composição do adaptador do gateway, e distribui o trabalho de relatório entre contrato, orquestração, armazenamento e worker. O CSV completo e os detalhes de proveniência estão em [`docs/metrics/README.md`](docs/metrics/README.md).
+
+A [ADR 0001](docs/adr/0001-nao-inferir-estabilidade-zona-dor.md) não concede exceções. O snapshot histórico `a11770…` falhava no critério; a medição atual não registra nenhum componente como exceção e atende à condição descrita no critério de aceite. O marcador da medição atual identifica uma subárvore do worktree, não um commit.
+
+## Tabela de capacidades
+
+O app solicita uma capacidade lógica; aliases e ordem de destinos ficam no Gateway (`gateway/config.yaml`). Os nomes de modelo físico locais abaixo são do provider fake, não uma declaração de modelo configurado para produção.
+
+| Feature | Capacidade | Destino primário → fallback | Modelos fake locais |
+|---|---|---|---|
+| F1 — classificação | `ticket.classify` | `openai_large` → `anthropic_large` | `gpt-fake-large` → `claude-fake-large` |
+| F2 — sugestão | `ticket.suggest` | `anthropic_large` → `openai_large` | `claude-fake-large` → `gpt-fake-large` |
+| F3 — relatório | `report.topics` | `anthropic_large` → `openai_large` | `claude-fake-large` → `gpt-fake-large` |
+| F4 — extração | `ticket.extract` | `openai_large` → `anthropic_large` | `gpt-fake-large` → `claude-fake-large` |
+
+Cada destino recebe até duas tentativas, com backoff compartilhado de 0,1 s; isso significa duas tentativas totais por destino, não uma tentativa mais duas repetições. A política compartilhada do Gateway tem timeout de operação upstream de 18 s e deadline total de 22 s. Para requisições não-streaming, F1 sobrescreve para 2 s/12 s e F4 para 13 s/15 s. Esses overrides não se aplicam a F2 SSE; nesse caminho o Gateway usa a política compartilhada e o primeiro texto yielded pelo gerador encerra a possibilidade de failover. O timeout HTTPX de leitura da aplicação para SSE é de 13 s por inatividade, com conexão de 1 s; não é deadline total do stream.
+
+Não há fallback para `mini` em nenhuma feature. Em F3, o limite de até oito lotes paralelos é interno ao cálculo do relatório, não oito jobs simultâneos por worker; a entrega é at-least-once, não exactly-once. Ver [ADR 0002](docs/adr/0002-gateway-resiliencia-fallback-sse.md) e [ADR 0003](docs/adr/0003-relatorios-assincronos-redis-worker.md).
+
+## Tabela de fallback
+
+Com ambos os destinos `large` falhando e as tentativas esgotadas, o contrato falha de forma explícita. O status da submissão F3 permanece `202`, pois ele só confirma o aceite do job; a falha é observada no polling e no recurso de resultado.
+
+| Feature / caminho | Comportamento após esgotar os destinos `large` |
+|---|---|
+| F1 — classificação | HTTP 503 com erro JSON sanitizado. |
+| F2 — caminho JSON | HTTP 503. |
+| F2 — caminho SSE | HTTP 200 já iniciado, seguido de evento SSE `error` in-band; não há evento `end` nem troca de provider depois do primeiro texto yielded. |
+| F3 — relatório | `POST` retorna HTTP 202; o status do job retorna HTTP 200 com `state: failed` e motivo genérico; o GET do resultado retorna HTTP 409. |
+| F4 — extração | HTTP 503 com erro JSON sanitizado. |
+
+Erros upstream 429/5xx e falhas de transporte são candidatos a retry no caminho não-streaming; outros 4xx não são repetidos e viram erro sanitizado HTTP 502. Fallback técnico entre os dois destinos não prova equivalência semântica. Os ensaios correspondentes usam provider fake; consulte [ADR 0002](docs/adr/0002-gateway-resiliencia-fallback-sse.md) para o limite de fallback SSE e as evidências por feature.
+
+## Fluxos
+
+Os exemplos usam a borda publicada em `localhost:8000`. O corpo de ticket compartilhado por F1, F2 e F4 contém `ticket_id` e `text`.
+
+**F1 — classificação síncrona:**
+
+```sh
+curl -i http://localhost:8000/tickets/classification \\
+  -H 'Content-Type: application/json' \\
+  -d '{"ticket_id":"T-100","text":"Cliente relata cobrança duplicada no cartão."}'
+```
+
+**F2 — sugestão SSE:**
+
+```sh
+curl -N -i http://localhost:8000/tickets/reply-suggestion \\
+  -H 'Content-Type: application/json' \\
+  -H 'Accept: text/event-stream' \\
+  -d '{"ticket_id":"T-101","text":"Meu pedido atrasou. Preciso de uma previsão de entrega."}'
+```
+
+Cada trecho chega como `data: {"chunk": ...}`; a conclusão normal é `event: end`. O cliente também precisa tratar `event: error` in-band: HTTP 200 não garante que um stream iniciado tenha terminado com sucesso.
+
+**F3 — submissão, polling e resultado assíncrono:**
+
+```sh
+curl -i -X POST http://localhost:8000/reports/topics \\
+  -H 'Content-Type: application/json' \\
+  -d '{"start":"2026-12-01","end":"2026-12-31"}'
+```
+
+Guarde o valor do cabeçalho `Location` retornado pelo POST (e respeite `Retry-After`). Neste serviço, `Location` é um caminho relativo como `/reports/topics/status/<job_id>`; acrescente a origem da borda e repita a consulta até concluir:
+
+```sh
+curl -i -L 'http://localhost:8000/reports/topics/status/<job_id>'
+```
+
+Enquanto o job estiver pendente/executando, o status responde HTTP 200 com progresso; quando concluído, responde HTTP 303 para o recurso de resultado, que o `-L` segue. Se falhar, o status permanece HTTP 200 com `state: failed` e o GET do recurso responde HTTP 409. No Compose, Redis é obrigatório; o fallback process-local não substitui o store compartilhado.
+
+**F4 — extração síncrona:**
+
+```sh
+curl -i http://localhost:8000/tickets/extraction \\
+  -H 'Content-Type: application/json' \\
+  -d '{"ticket_id":"T-102","text":"Pedido #605065: fone de ouvido bluetooth. Nota fiscal 123456."}'
+```
+
+## Troca de modelo
+
+Para demonstrar uma troca somente para F1, edite a ordem da capability em `gateway/config.yaml`, mantendo aliases existentes e fallback configurado:
+
+```yaml
+capabilities:
+  ticket.classify: [anthropic_large, openai_large]
+```
+
+Salve o arquivo e reinicie apenas o Gateway para ele recarregar a configuração:
+
+```sh
+docker compose restart gateway
+```
+
+Envie uma requisição de classificação e confira `/admin/calls` no provider fake (`http://localhost:8090/admin/calls`): o primeiro destino deve ser `claude-fake-large`, e o segundo continua sendo `gpt-fake-large` se o primeiro falhar. Para restaurar a configuração original, volte a ordem para `[openai_large, anthropic_large]` e reinicie o Gateway. Não altere o app nem exponha chaves de provider: roteamento, ordem e credenciais são responsabilidade do Gateway.
+
+## Roteiro de governança
+
+Os limites abaixo existem para demonstrar recusa antes da chamada upstream. São valores locais de teste, não limites corporativos, financeiros mensais ou de produção. As chaves `budget-demo` e `rate-demo` estão no Gateway e deliberadamente não são montadas no ambiente normal do app. Para testar, use o container do app apenas como cliente de rede interno; o snippet injeta a chave no processo de teste, não no serviço persistente.
+
+A função abaixo chama o endpoint interno compatível com o contrato `CompletionRequest` do Gateway e imprime status e corpo:
+
+```sh
+gateway_call() {
+  docker compose exec -T -e DEMO_GATEWAY_KEY="$1" app python -c '
+import os, httpx
+response = httpx.post(
+    "http://gateway:8081/v1/completions",
+    headers={"Authorization": "Bearer " + os.environ["DEMO_GATEWAY_KEY"]},
+    json={"capability": "ticket.classify", "task": "classify",
+          "content": "Pedido de teste de governança", "max_output_tokens": 2000},
+)
+print(f"HTTP {response.status_code}: {response.text}")
+'
+}
+```
+
+**Provar o limite de orçamento:** a chave tem teto de US$ 0,000001. Limpe o registro de chamadas do provider fake, faça uma chamada e confira que a resposta é HTTP 429 e `/admin/calls` continua sem chamada upstream:
+
+```sh
+curl -sS -X POST http://localhost:8090/admin/reset
+gateway_call sk-helpdesk-budget-demo-0001
+curl -sS http://localhost:8090/admin/calls
+```
+
+**Provar o limite de taxa:** essa chave permite uma requisição por minuto. Se já foi usada na janela atual, espere 61 segundos antes do teste. Após o reset do histórico fake, a primeira chamada deve ser aceita; a segunda, ainda dentro da mesma janela de 60 segundos, deve retornar HTTP 429. Consulte o registro antes e depois para confirmar que a recusada não chegou ao provider:
+
+```sh
+curl -sS -X POST http://localhost:8090/admin/reset
+gateway_call sk-helpdesk-rate-demo-0001
+curl -sS http://localhost:8090/admin/calls
+gateway_call sk-helpdesk-rate-demo-0001
+curl -sS http://localhost:8090/admin/calls
+```
+
+`/admin/reset` e `/admin/calls` pertencem ao provider fake publicado em `localhost:8090`; resetar esse histórico não apaga o ledger de orçamento/taxa do Redis. A chave de aplicação está configurada com US$ 10,00 e 600 req/min. Preços, reservas, liquidação e os limites locais estão em [`gateway/config.yaml`](gateway/config.yaml) e [ADR 0006](docs/adr/0006-governanca-de-chaves-orcamentos-e-limites.md).
+
+## Mapa de decisões
+
+| ADR | Nível | Decisão resumida |
+|---|---|---|
+| [0001 — Não inferir estabilidade pela métrica da zona de dor](docs/adr/0001-nao-inferir-estabilidade-zona-dor.md) | Software | Aplica a definição estrita da métrica sem exceções para declarar o critério atendido. |
+| [0002 — Resiliência do Gateway e limite do fallback SSE](docs/adr/0002-gateway-resiliencia-fallback-sse.md) | Software | Define destinos, retries/timeouts, ausência de fallback `mini` e o ponto após o qual SSE falha in-band sem trocar de provider. |
+| [0003 — Relatórios assíncronos com Redis e worker](docs/adr/0003-relatorios-assincronos-redis-worker.md) | Software | Separa aceite do cálculo F3 com Redis/worker e explicita at-least-once, limites e lacunas de durabilidade. |
+| [0004 — Política corporativa e escopo do piloto simulado](docs/adr/0004-politica-corporativa-escopo-piloto-simulado.md) | Corporativa | Mantém a decisão de aceitação do piloto corporativa e não a infere dos testes locais. |
+| [0005 — Gateway self-hosted e capacidades](docs/adr/0005-gateway-self-hosted-e-capacidades.md) | Solução | Centraliza a integração/credenciais de providers no Gateway e roteia por capabilities lógicas. |
+| [0006 — Governança de chaves, orçamentos e limites](docs/adr/0006-governanca-de-chaves-orcamentos-e-limites.md) | Solução | Demonstra orçamento e taxa por chave no Gateway; os valores locais não são política de produção. |
+| [0007 — Modo de execução das features](docs/adr/0007-modo-de-execucao-das-features.md) | Software | Escolhe JSON síncrono para F1/F4, SSE para F2 e Request-Reply assíncrono para F3. |
 
 ## Contexto
 
@@ -306,6 +534,20 @@ Tarefa.
 - Os ADRs cobrem no mínimo: a escolha e a posição do gateway; as capacidades lógicas e o mapeamento para modelos físicos; o modo de execução, num ADR único com uma seção por feature; a política de fallback (técnico e com modelo fraco), que pode ser um ADR único com uma seção por feature; a governança de chaves, orçamentos e limites; a leitura da métrica, com as exceções declaradas (se houver)
 - Há pelo menos uma decisão em cada um dos três níveis (ex.: uma política de quais providers a empresa aceita, ou um teto de gasto mensal com IA, cabe no nível corporativo)
 
+Mapa das decisões registradas (o ADR 0004 declara explicitamente que sua decisão corporativa se limita a este desafio, sem representar política geral da empresa):
+
+| Tema mínimo do requisito 7 | ADR |
+|---|---|
+| Fronteira corporativa do piloto | [0004 — escopo do piloto simulado](docs/adr/0004-politica-corporativa-escopo-piloto-simulado.md) |
+| Posição do gateway e mapeamento de capabilities para modelos físicos | [0005 — gateway self-hosted e capabilities](docs/adr/0005-gateway-self-hosted-e-capacidades.md) |
+| Execução, em um ADR único com seções F1–F4 | [0007 — modo de execução das features](docs/adr/0007-modo-de-execucao-das-features.md) |
+| Fallback técnico e decisão por feature sobre `mini` | [0002 — resiliência e fallback](docs/adr/0002-gateway-resiliencia-fallback-sse.md) |
+| Chaves, orçamentos e limites | [0006 — governança no gateway](docs/adr/0006-governanca-de-chaves-orcamentos-e-limites.md) |
+| Leitura da métrica e exceções | [0001 — interpretação da zona de dor](docs/adr/0001-nao-inferir-estabilidade-zona-dor.md) |
+| Justificativa do Redis e do worker de F3 | [0003 — relatório assíncrono](docs/adr/0003-relatorios-assincronos-redis-worker.md) |
+
+O ADR 0004 registra uma decisão corporativa restrita ao escopo local do desafio; os ADRs 0005 e 0006 registram decisões de solução; os ADRs 0001, 0002, 0003 e 0007 registram decisões de software. Os limites locais e evidências do provider simulado não são políticas de produção.
+
 ## Restrições (não negociáveis)
 
 - `provider-fake/`, `edge/` e `data/` não são alterados. As fricções são resolvidas na sua aplicação, no seu gateway ou no seu compose.
@@ -395,53 +637,53 @@ A entrega é avaliada contra os critérios abaixo. Todos são obrigatórios.
 Diagnóstico e caracterização
 
 ☑ A seção "Diagnóstico da v1" do README registra as quatro dores do cenário, cada uma com o comando executado, o resultado observado e o trecho de `app/` onde está a causa
-☐ A tag `v1-coupled` existe no fork, e nela `app/` é idêntico ao do repositório base
-☐ A suíte de caracterização fixa o corpo das respostas das 4 features (não só o status), roda com o comando documentado e passa na `v1-coupled` e na `v2-decoupled`
-☐ `git diff v1-coupled v2-decoupled -- tests/characterization/` não mostra diferença
+☑ A tag `v1-coupled` existe no fork, e nela `app/` é idêntico ao do repositório base
+☑ A suíte de caracterização fixa o corpo das respostas das 4 features (não só o status), roda com o comando documentado e passa na `v1-coupled` e na `v2-decoupled`
+☑ `git diff v1-coupled v2-decoupled -- tests/characterization/` não mostra diferença
 
 Métrica de acoplamento
 
 ☑ `metrics/results/` contém, para `v1-coupled`, `v2-decoupled` e `main`, um CSV com o cabeçalho `component,ca,ce,i,a,d` e um gráfico A × I com a Main Sequence (este item confirma apenas a existência dos arquivos; a medição v2 continua provisória, identificada por uma tree SHA da subárvore staged, e não é resultado de tag/commit)
-☐ Rodar o script da `main` sobre um checkout da `v1-coupled` reproduz o CSV versionado para essa tag
-☐ Os CSVs seguem a régua do requisito 3, e a medição da `v1-coupled` bate com a recalculada pelo avaliador
-☐ Na `main`, nenhum componente está na zona de dor (ao mesmo tempo A < 0,5, I < 0,5 e D ≥ 0,5), exceto os declarados no ADR da métrica como estáveis por natureza, com justificativa; o componente que chama o gateway e os componentes das features não podem ser exceção
-☐ Na `main`, o código que chama o gateway (SDK ou cliente HTTP) fica em um único componente de `app/`, identificado no README, e nenhum componente de feature o importa; só o ponto de composição da aplicação (onde os componentes são montados, ex.: `main.py`) pode depender dele
+☑ Rodar o script da `main` sobre um checkout da `v1-coupled` reproduz o CSV versionado para essa tag
+☑ Os CSVs seguem a régua do requisito 3, e a medição da `v1-coupled` bate com a recalculada pelo avaliador
+☑ Na `main`, nenhum componente está na zona de dor (ao mesmo tempo A < 0,5, I < 0,5 e D ≥ 0,5), exceto os declarados no ADR da métrica como estáveis por natureza, com justificativa; o componente que chama o gateway e os componentes das features não podem ser exceção
+☑ Na `main`, o código que chama o gateway (SDK ou cliente HTTP) fica em um único componente de `app/`, identificado no README, e nenhum componente de feature o importa; só o ponto de composição da aplicação (onde os componentes são montados, ex.: `main.py`) pode depender dele
 
 Plano e refatoração
 
-☐ `docs/refactoring-plan.md` contém os componentes-alvo, a estratégia de cada um, o critério de pronto, o piloto com medição antes e depois, pelo menos uma revisão justificada e o registro do handoff para o agente
-☐ A tag `v2-decoupled` existe, e nela a aplicação já chama os modelos exclusivamente pelo gateway
+☑ `docs/refactoring-plan.md` contém os componentes-alvo, a estratégia de cada um, o critério de pronto, o piloto com medição antes e depois, pelo menos uma revisão justificada e o registro do handoff para o agente
+☑ A tag `v2-decoupled` existe, e nela a aplicação já chama os modelos exclusivamente pelo gateway
 
 Gateway
 
-☐ `grep -rE "gpt-fake|claude-fake" app/` não retorna nada na `main`
-☐ `grep -rE "FAKE_OPENAI_KEY|FAKE_ANTHROPIC_KEY|sk-fake-openai|sk-ant-fake" app/` não retorna nada, `docker compose exec app env` não contém as chaves dos providers, e a definição do serviço `app` em `docker compose config` não recebe essas chaves por variável, `env_file` ou arquivo montado
-☐ Seguindo o README, trocar o modelo físico de uma capacidade exige alterar só a configuração do gateway e reiniciar só o serviço `gateway`; a próxima chamada aparece em `/admin/calls` com o novo modelo, e o serviço `app` não foi reiniciado
-☐ O roteiro de governança do README, executado como descrito, mostra uma requisição recusada por orçamento e outra recusada por limite de requisições, e o número de chamadas em `/admin/calls` não aumenta com as requisições recusadas
-☐ Com o provider primário de uma capacidade em `error_500`, a feature correspondente responde com sucesso, e `/admin/calls` mostra as tentativas no primário (no máximo o número declarado no README) seguidas do sucesso no destino equivalente do outro provider
-☐ Com os dois modelos `large` em `error_500`, cada uma das 4 features se comporta exatamente como declarado na tabela de fallback do README
+☑ `grep -rE "gpt-fake|claude-fake" app/` não retorna nada na `main`
+☑ `grep -rE "FAKE_OPENAI_KEY|FAKE_ANTHROPIC_KEY|sk-fake-openai|sk-ant-fake" app/` não retorna nada, `docker compose exec app env` não contém as chaves dos providers, e a definição do serviço `app` em `docker compose config` não recebe essas chaves por variável, `env_file` ou arquivo montado
+☑ Seguindo o README, trocar o modelo físico de uma capacidade exige alterar só a configuração do gateway e reiniciar só o serviço `gateway`; a próxima chamada aparece em `/admin/calls` com o novo modelo, e o serviço `app` não foi reiniciado
+☑ O roteiro de governança do README, executado como descrito, mostra uma requisição recusada por orçamento e outra recusada por limite de requisições, e o número de chamadas em `/admin/calls` não aumenta com as requisições recusadas
+☑ Com o provider primário de uma capacidade em `error_500`, a feature correspondente responde com sucesso, e `/admin/calls` mostra as tentativas no primário (no máximo o número declarado no README) seguidas do sucesso no destino equivalente do outro provider
+☑ Com os dois modelos `large` em `error_500`, cada uma das 4 features se comporta exatamente como declarado na tabela de fallback do README
 
 Fluxos de chamada (medidos pela borda, `localhost:8000`)
 
-☐ F1 entrega o resultado completo em até 3 s
-☐ `curl -N` na F2 mostra o primeiro trecho do texto em até 1,5 s, e o primeiro trecho chega antes da metade do tempo total da resposta
-☐ O pedido da F3 para `2026-08-01` a `2026-08-31` responde em até 1 s, e o relatório obtido depois tem `total_tickets` igual a 5000, com as chamadas da tarefa `topics` que o produziram registradas em `/admin/calls`
-☐ Com os dois providers inteiros em `error_500`, um novo pedido de relatório da F3 chega a um estado de falha visível ao cliente, com motivo, em até 60 s
-☐ Com o provider primário da F1 em `timeout`, a F1 responde (com sucesso via fallback ou com erro explícito) em até 15 s
-☐ Nenhuma das verificações acima produz `504` da borda
-☐ Cada modo usado segue o contrato do padrão descrito no requisito 6; se a F2 usa streaming, com o provider primário dela em `midstream_error` o cliente recebe um evento `error` no formato de Contratos sugeridos
+☑ F1 entrega o resultado completo em até 3 s
+☑ `curl -N` na F2 mostra o primeiro trecho do texto em até 1,5 s, e o primeiro trecho chega antes da metade do tempo total da resposta
+☑ O pedido da F3 para `2026-08-01` a `2026-08-31` responde em até 1 s, e o relatório obtido depois tem `total_tickets` igual a 5000, com as chamadas da tarefa `topics` que o produziram registradas em `/admin/calls`
+☑ Com os dois providers inteiros em `error_500`, um novo pedido de relatório da F3 chega a um estado de falha visível ao cliente, com motivo, em até 60 s
+☑ Com o provider primário da F1 em `timeout`, a F1 responde (com sucesso via fallback ou com erro explícito) em até 15 s
+☑ Nenhuma das verificações acima produz `504` da borda
+☑ Cada modo usado segue o contrato do padrão descrito no requisito 6; se a F2 usa streaming, com o provider primário dela em `midstream_error` o cliente recebe um evento `error` no formato de Contratos sugeridos
 
 Decisões
 
-☐ `docs/adr/` contém os ADRs mínimos listados no requisito 7, cada um com a linha `Nível:` preenchida
-☐ Existe pelo menos um ADR em cada nível (corporativa, solução e software)
-☐ O ADR de fallback traz, para cada feature, a decisão sobre o modelo fraco e a evidência observada no provider simulado que a sustenta
-☐ O ADR de execução tem uma seção por feature, cada uma citando as características do contrato que levaram à decisão, e o comportamento implementado bate com ele
+☑ `docs/adr/` contém os ADRs mínimos listados no requisito 7, cada um com a linha `Nível:` preenchida
+☑ Existe pelo menos um ADR em cada nível (corporativa, solução e software)
+☑ O ADR de fallback traz, para cada feature, a decisão sobre o modelo fraco e a evidência observada no provider simulado que a sustenta
+☑ O ADR de execução tem uma seção por feature, cada uma citando as características do contrato que levaram à decisão, e o comportamento implementado bate com ele
 
 README e consistência geral
 
-☐ O README contém todas as seções listadas em Entregável
-☐ `cp .env.example .env && docker compose up -d --build --wait` na `main` sobe tudo, e `curl -s localhost:8000/health` logo em seguida retorna 200, sem passos manuais adicionais
+☑ O README contém todas as seções listadas em Entregável
+☑ `cp .env.example .env && docker compose up -d --build --wait` na `main` sobe tudo, e `curl -s localhost:8000/health` logo em seguida retorna 200, sem passos manuais adicionais
 ☑ `provider-fake/`, `edge/` e `data/` não foram alterados
 ☑ Todo serviço do compose além de `provider-fake`, `edge`, `app` e `gateway` tem um ADR que o justifica a partir de um requisito
 

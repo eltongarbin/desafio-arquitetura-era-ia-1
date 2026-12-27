@@ -1,28 +1,32 @@
+from __future__ import annotations
+
 import json
 import re
 
-from fastapi import HTTPException
-
-from .ports import GatewayFailure, get_inference
-from .schemas import OrderData, TicketInput
+from .ports import InferencePort, InvalidInferenceOutput
 
 ORDER_FORMAT = re.compile(r"^#\d{6}$")
 
 
-def extract(ticket: TicketInput) -> OrderData:
+def extract(
+    ticket_id: str,
+    text: str,
+    *,
+    inference: InferencePort,
+) -> dict[str, str | None]:
+    # Extraction feeds automation: the gateway's failure policy must not be
+    # replaced by a lower-quality feature-level fallback.
+    response = inference.complete("ticket.extract", "extract", text)
     try:
-        text = get_inference().complete("ticket.extract", "extract", ticket.text)
-    except GatewayFailure as error:
-        # Extraction feeds automation: no unproven, lower-quality fallback is accepted.
-        raise HTTPException(status_code=503, detail=f"Extraction unavailable; no unsafe fallback used: {error}") from error
-    try:
-        data = json.loads(text)
+        data = json.loads(response)
     except json.JSONDecodeError as error:
-        raise HTTPException(status_code=502, detail="Resposta de extração não é JSON válido") from error
+        raise InvalidInferenceOutput("Resposta de extração não é JSON válido") from error
+    if not isinstance(data, dict):
+        raise InvalidInferenceOutput("Resposta de extração deve ser um objeto JSON")
     order_number = data.get("order_number")
     if order_number is not None and (not isinstance(order_number, str) or not ORDER_FORMAT.match(order_number)):
-        raise HTTPException(status_code=502, detail="Número de pedido em formato inválido")
+        raise InvalidInferenceOutput("Número de pedido em formato inválido")
     product = data.get("product")
     if product is not None and not isinstance(product, str):
-        raise HTTPException(status_code=502, detail="Produto extraído em formato inválido")
-    return OrderData(ticket_id=ticket.ticket_id, order_number=order_number, product=product)
+        raise InvalidInferenceOutput("Produto extraído em formato inválido")
+    return {"ticket_id": ticket_id, "order_number": order_number, "product": product}

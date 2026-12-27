@@ -1,10 +1,24 @@
-"""Provider-neutral helpers retained for older application imports."""
+"""Provider-neutral legacy facade over the configured inference port."""
 
 from __future__ import annotations
 
 import json
 
-from .ports import get_inference
+from .ports import InferencePort
+
+_inference: InferencePort | None = None
+
+
+def bind_inference(port: InferencePort) -> None:
+    """Bind the process-local compatibility facade from an application root."""
+    global _inference
+    _inference = port
+
+
+def get_inference() -> InferencePort:
+    if _inference is None:
+        raise RuntimeError("Inference port has not been configured by the application composition root")
+    return _inference
 
 
 def complete(capability: str, task: str, content: str, *, max_output_tokens: int = 2000) -> str:

@@ -1,0 +1,41 @@
+{
+  "candidate_source": {
+    "base_commit": "aeab125901537a0320a0dabce56d67e8b48e5f58",
+    "base_tree": "18f0e863d446d9a710e2b85f9fa53005d3242114",
+    "tracked_worktree_overlays": [
+      "app/helpdesk/asgi.py",
+      "app/helpdesk/gateway_adapter.py",
+      "app/helpdesk/ports.py",
+      "app/helpdesk/report.py",
+      "app/helpdesk/report_jobs.py",
+      "app/helpdesk/report_worker.py",
+      "app/requirements.txt",
+      "compose.yaml",
+      "gateway/config.yaml",
+      "gateway/requirements.txt",
+      "gateway/service.py"
+    ]
+  },
+  "candidate_source_sha256": "ccfea8609b5ebc2dd8c33a69a46a2d6acf13bd9168206ef6a455deaf8389d2d3",
+  "criteria_failures": [],
+  "criteria_summary": {
+    "fail": 0,
+    "not_applicable": 0,
+    "pass": 0
+  },
+  "error": "RuntimeError: isolated Compose command failed (up, exit=1); diagnostic=Cannot connect to the Docker daemon at unix:///Users/elton.nascimento/.colima/default/docker.sock. Is the docker daemon running?",
+  "finished_at": "2026-12-23T20:29:16.174120+00:00",
+  "git_head_end": "e463d22f70efc50f23b0fedd57fab306eb3a3ebb",
+  "git_head_start": "e463d22f70efc50f23b0fedd57fab306eb3a3ebb",
+  "git_head_unchanged": true,
+  "limitations": [
+    "All requests use the local provider fake and synthetic test requests; no real provider or staging was contacted.",
+    "Fake-provider outputs do not establish semantic quality against an approved ground-truth set.",
+    "Local process restart and two-instance observations do not establish production durability or coordination.",
+    "The report comparison measures only the local synthetic dataset."
+  ],
+  "results": {},
+  "schema_version": 2,
+  "started_at": "2026-12-23T20:29:15.269145+00:00",
+  "suite": "f1"
+}

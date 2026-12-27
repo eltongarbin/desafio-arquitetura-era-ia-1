@@ -1,0 +1,14 @@
+component,ca,ce,i,a,d
+asgi,0,9,1.00,0.00,0.00
+classification,2,1,0.33,0.00,0.67
+config,4,0,0.00,0.50,0.50
+extraction,2,1,0.33,0.00,0.67
+gateway_adapter,3,2,0.40,0.00,0.60
+llm,0,1,1.00,0.00,0.00
+main,2,5,0.71,0.00,0.29
+ports,10,0,0.00,0.25,0.75
+report,3,1,0.25,0.00,0.75
+report_jobs,2,0,0.00,0.00,1.00
+report_worker,0,5,1.00,0.00,0.00
+suggestion,2,1,0.33,0.00,0.67
+sync_runtime,0,4,1.00,0.00,0.00

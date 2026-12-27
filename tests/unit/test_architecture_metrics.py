@@ -10,7 +10,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from scripts.architecture_metrics import (
+from metrics.architecture_metrics import (
     ModuleMetrics,
     calculate_metrics,
     main,
@@ -28,6 +28,22 @@ def write_module(root: Path, relative_path: str, source: str) -> None:
 
 def by_component(metrics: list[ModuleMetrics]) -> dict[str, ModuleMetrics]:
     return {metric.component: metric for metric in metrics}
+
+
+def test_no_production_module_is_in_the_strict_coupling_pain_zone() -> None:
+    package = Path(__file__).resolve().parents[2] / "app" / "helpdesk"
+    metrics = calculate_metrics(package)
+
+    pain_zone = [
+        metric
+        for metric in metrics
+        if metric.a < 0.5 and metric.i < 0.5 and metric.d >= 0.5
+    ]
+
+    assert not pain_zone, "Strict coupling pain-zone modules: " + ", ".join(
+        f"{metric.component}(A={metric.a:.2f}, I={metric.i:.2f}, D={metric.d:.2f})"
+        for metric in pain_zone
+    )
 
 
 def test_counts_distinct_internal_dependencies_and_excludes_package_glue_and_external_imports(

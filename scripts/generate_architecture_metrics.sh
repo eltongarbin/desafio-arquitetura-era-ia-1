@@ -34,22 +34,34 @@ while (( $# > 0 )); do
     exit 2
   fi
 
-  if ! revision="$(git -C "$repo_root" rev-parse --verify --end-of-options "${ref}^{commit}")"; then
-    printf 'Git ref does not resolve to a commit: %s\n' "$ref" >&2
-    exit 1
+  temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/architecture-metrics.XXXXXX")"
+  if [[ "$ref" == tree:* ]]; then
+    source_tree="${ref#tree:}"
+    if ! tree_sha="$(git -C "$repo_root" rev-parse --verify --end-of-options "${source_tree}^{tree}")" \
+      || [[ "$tree_sha" != "$source_tree" ]]; then
+      printf 'Tree source must be a full Git tree SHA: %s\n' "$source_tree" >&2
+      exit 1
+    fi
+    git -C "$repo_root" archive --format=tar "$tree_sha" | tar -xf - -C "$temp_dir"
+    source_dir="$temp_dir"
+    provenance="tree:$tree_sha"
+  else
+    if ! revision="$(git -C "$repo_root" rev-parse --verify --end-of-options "${ref}^{commit}")"; then
+      printf 'Git ref does not resolve to a commit: %s\n' "$ref" >&2
+      exit 1
+    fi
+    git -C "$repo_root" archive --format=tar "$revision" app/helpdesk | tar -xf - -C "$temp_dir"
+    source_dir="$temp_dir/app/helpdesk"
+    provenance="$revision"
   fi
 
-  temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/architecture-metrics.XXXXXX")"
-  git -C "$repo_root" archive --format=tar "$revision" app/helpdesk | tar -xf - -C "$temp_dir"
-
-  source_dir="$temp_dir/app/helpdesk"
-  "$python_bin" "$repo_root/scripts/architecture_metrics.py" "$source_dir" \
+  "$python_bin" "$repo_root/metrics/architecture_metrics.py" "$source_dir" \
     --csv "$output_dir/$artifact_name.csv" \
     --svg "$output_dir/$artifact_name.svg" \
     --html "$output_dir/$artifact_name.html" \
     --title "Helpdesk architecture metrics - $artifact_name"
-  printf '%s\n' "$revision" > "$output_dir/$artifact_name.revision"
-  printf 'Generated %s artifacts from %s (%s)\n' "$artifact_name" "$ref" "$revision"
+  printf '%s\n' "$provenance" > "$output_dir/$artifact_name.revision"
+  printf 'Generated %s artifacts from %s (%s)\n' "$artifact_name" "$ref" "$provenance"
 
   cleanup
   temp_dir=""

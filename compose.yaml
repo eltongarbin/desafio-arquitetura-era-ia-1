@@ -1,4 +1,15 @@
 services:
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
   provider-fake:
     build: ./provider-fake
     env_file: .env
@@ -15,6 +26,10 @@ services:
     env_file: .env
     environment:
       FAKE_PROVIDER_URL: http://provider-fake:8090
+      REDIS_URL: redis://redis:6379/0
+      REDIS_REQUIRED: "true"
+    volumes:
+      - ./gateway/config.yaml:/srv/config.yaml:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/health')"]
       interval: 2s
@@ -22,6 +37,8 @@ services:
       retries: 20
     depends_on:
       provider-fake:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
   edge:
@@ -36,17 +53,45 @@ services:
 
   app:
     build: ./app
-    command: ["uvicorn", "helpdesk.sync_runtime:app", "--host", "0.0.0.0", "--port", "8080"]
+    command: ["uvicorn", "helpdesk.asgi:app", "--host", "0.0.0.0", "--port", "8080"]
     environment:
       AI_GATEWAY_URL: http://gateway:8081
       AI_GATEWAY_API_KEY: sk-helpdesk-app-0001
+      REDIS_URL: redis://redis:6379/0
+      REDIS_REQUIRED: "true"
     volumes:
       - ./data:/data:ro
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/ready')"]
       interval: 2s
       timeout: 3s
       retries: 20
     depends_on:
       gateway:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  report-worker:
+    build: ./app
+    command: ["python", "-m", "helpdesk.report_worker"]
+    environment:
+      AI_GATEWAY_URL: http://gateway:8081
+      AI_GATEWAY_API_KEY: sk-helpdesk-app-0001
+      REDIS_URL: redis://redis:6379/0
+      REDIS_REQUIRED: "true"
+    volumes:
+      - ./data:/data:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "from helpdesk.report_jobs import store_from_environment; raise SystemExit(0 if store_from_environment().ping() else 1)"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      gateway:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  redis-data:

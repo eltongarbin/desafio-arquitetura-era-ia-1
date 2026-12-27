@@ -1,0 +1,161 @@
+{
+  "candidate_source": {
+    "base_commit": "aeab125901537a0320a0dabce56d67e8b48e5f58",
+    "base_tree": "18f0e863d446d9a710e2b85f9fa53005d3242114",
+    "tracked_worktree_overlays": [
+      "app/helpdesk/asgi.py",
+      "app/helpdesk/gateway_adapter.py",
+      "app/helpdesk/ports.py",
+      "app/helpdesk/report.py",
+      "app/helpdesk/report_jobs.py",
+      "app/helpdesk/report_worker.py",
+      "app/requirements.txt",
+      "compose.yaml",
+      "gateway/config.yaml",
+      "gateway/requirements.txt",
+      "gateway/service.py"
+    ]
+  },
+  "candidate_source_sha256": "ccfea8609b5ebc2dd8c33a69a46a2d6acf13bd9168206ef6a455deaf8389d2d3",
+  "criteria_failures": [
+    "state.criteria.report_worker_after_restart_processes_new_job",
+    "state.criteria.completed_job_and_result_survive_redis_restart"
+  ],
+  "criteria_summary": {
+    "fail": 2,
+    "not_applicable": 0,
+    "pass": 14
+  },
+  "error": null,
+  "finished_at": "2026-12-23T20:50:24.219656+00:00",
+  "git_head_end": "e463d22f70efc50f23b0fedd57fab306eb3a3ebb",
+  "git_head_start": "e463d22f70efc50f23b0fedd57fab306eb3a3ebb",
+  "git_head_unchanged": true,
+  "limitations": [
+    "All requests use the local provider fake and synthetic test requests; no real provider or staging was contacted.",
+    "Fake-provider outputs do not establish semantic quality against an approved ground-truth set.",
+    "Local process restart and two-instance observations do not establish production durability or coordination.",
+    "The Redis check uses a graceful stop/start with the named volume retained; it does not test abrupt failure or prove zero-loss durability under appendfsync everysec.",
+    "The report comparison measures only the local synthetic dataset."
+  ],
+  "results": {
+    "state": {
+      "after_app_restart": {
+        "result_http_status": 200,
+        "status_http_status": 303,
+        "status_location": "/reports/topics/e739b1c1-ce41-4fbb-a46a-c08e43b7fb56",
+        "topic_count": 15,
+        "total_tickets": 5000
+      },
+      "after_redis_restart": {
+        "app_ready_http_status": 200,
+        "appendfsync": "everysec",
+        "appendonly": "yes",
+        "data_volume_after": "helpdesk-pilot-f633c32e80_redis-data",
+        "data_volume_before": "helpdesk-pilot-f633c32e80_redis-data",
+        "data_volume_identity_unchanged": true,
+        "edge_health_http_status": 200,
+        "gateway1_health_http_status": 200,
+        "gateway2_health_http_status": 200,
+        "job_id": "fa50f77e-dbd3-4f1e-9e0b-9a41845b114c",
+        "redis_health": {
+          "health": "healthy",
+          "status": "running"
+        },
+        "report_worker_health": {
+          "health": "healthy",
+          "status": "running"
+        },
+        "restart_mode": "graceful Compose stop followed by start with the named volume retained",
+        "result_http_status": 409,
+        "result_matches_pre_restart": true,
+        "status_http_status": 200,
+        "status_location": null
+      },
+      "after_worker_restart": {
+        "job_id": "fa50f77e-dbd3-4f1e-9e0b-9a41845b114c",
+        "pending_http_200_observed": true,
+        "restart_mode": "graceful Compose restart of the idle worker before a new report",
+        "result_http_status": 409,
+        "retry_after": "1",
+        "status_http_status": 200,
+        "status_location": null,
+        "submission_http_status": 202,
+        "terminal_http_status": null,
+        "terminal_location": null,
+        "terminal_state": "failed",
+        "topic_count": null,
+        "total_tickets": null,
+        "worker_after_restart": {
+          "health": "healthy",
+          "status": "running"
+        },
+        "worker_before_restart": {
+          "health": "healthy",
+          "status": "running"
+        }
+      },
+      "criteria": {
+        "completed_job_and_result_survive_redis_restart": "fail",
+        "completed_job_survives_app_restart": "pass",
+        "completed_status_returns_303_with_result_location": "pass",
+        "gateway_quota_is_shared_between_instances": "pass",
+        "gateway_restart_preserves_shared_quota": "pass",
+        "graceful_redis_restart_reuses_same_named_volume": "pass",
+        "pending_poll_returns_200": "pass",
+        "redis_aof_configuration_matches_compose": "pass",
+        "report_result_survives_app_restart": "pass",
+        "report_worker_after_restart_processes_new_job": "fail",
+        "report_worker_healthy_before_submission": "pass",
+        "report_worker_restart_returns_healthy": "pass",
+        "separate_result_request_returns_200": "pass",
+        "services_recover_healthy_after_redis_restart": "pass",
+        "submission_returns_202_location_and_retry_after": "pass",
+        "target_workload_has_5000_tickets_34_batches_15_topics": "pass"
+      },
+      "dataset": {
+        "sha256": "3a417fbae03ab412f34d797be1f1f801d3aff1905d7711193ad4e5df397e30d4",
+        "ticket_rows": 5000
+      },
+      "gateway1_first_request": 200,
+      "gateway1_request_after_restart": 429,
+      "gateway2_request_with_shared_quota": 429,
+      "gateway_key_policy": "sk-helpdesk-rate-demo-0001 is limited to one request/minute",
+      "interpretation": "Gateway quota sharing was exercised across two Gateway processes. Report recovery was checked across app and worker restarts, then across a graceful Redis stop/start with the same named /data volume and AOF settings. This local synthetic test does not cover abrupt Redis/host failure, the appendfsync everysec loss window, or establish zero-loss durability or production coordination.",
+      "observed_report_batches": 34,
+      "period": {
+        "end": "2026-08-31",
+        "start": "2026-08-01"
+      },
+      "polling": {
+        "completed_batches_observed": 33,
+        "location": "/reports/topics/e739b1c1-ce41-4fbb-a46a-c08e43b7fb56",
+        "pending_http_200_observed": true,
+        "terminal_http_status": 303,
+        "terminal_state": "completed",
+        "total_batches_observed": 34
+      },
+      "report_worker_healthy": true,
+      "report_workload": {
+        "batch_size": 150,
+        "max_parallel_batches": 8
+      },
+      "result": {
+        "http_status": 200,
+        "topic_count": 15,
+        "total_tickets": 5000
+      },
+      "runtime": "helpdesk.asgi:app",
+      "submission": {
+        "http_status": 202,
+        "job_id": "e739b1c1-ce41-4fbb-a46a-c08e43b7fb56",
+        "location": "/reports/topics/status/e739b1c1-ce41-4fbb-a46a-c08e43b7fb56",
+        "retry_after": "1",
+        "status_url": "/reports/topics/status/e739b1c1-ce41-4fbb-a46a-c08e43b7fb56"
+      }
+    }
+  },
+  "schema_version": 2,
+  "started_at": "2026-12-23T20:48:36.283351+00:00",
+  "suite": "state"
+}

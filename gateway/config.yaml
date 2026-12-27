@@ -8,6 +8,17 @@ retry:
   # edge's fixed 30-second proxy timeout.
   upstream_timeout_seconds: 18
   max_total_seconds: 22
+# Classification is interactive and has a 3-second success target; extraction
+# must also return an explicit result/failure within the 15-second sync contract.
+# Keep these bounds local to non-streaming gateway requests; streaming and
+# background report calls continue to use the shared retry policy above.
+capability_policies:
+  ticket.classify:
+    upstream_timeout_seconds: 2
+    max_total_seconds: 12
+  ticket.extract:
+    upstream_timeout_seconds: 13
+    max_total_seconds: 15
 models:
   openai_large:
     provider: openai
@@ -26,8 +37,9 @@ capabilities:
   report.topics: [anthropic_large, openai_large]
 keys:
   # Application runtime key. Demo governance keys are deliberately not mounted in the app.
+  # A full 5,000-ticket report with primary retries and technical fallback used $8.16 in the 2026-12-23 provider-fake acceptance run.
   sk-helpdesk-app-0001:
-    max_budget_usd: 5.0
+    max_budget_usd: 10.0
     requests_per_minute: 600
   sk-helpdesk-budget-demo-0001:
     max_budget_usd: 0.000001

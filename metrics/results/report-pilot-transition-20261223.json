@@ -1,0 +1,26 @@
+{
+  "candidate_source": {},
+  "candidate_source_sha256": null,
+  "criteria_failures": [],
+  "criteria_summary": {
+    "fail": 0,
+    "not_applicable": 0,
+    "pass": 0
+  },
+  "error": "RuntimeError: local v1-coupled edge at port 61198/health did not become healthy before timeout; last_status=None; last_error=HTTP request to local isolated stack failed: URLError",
+  "finished_at": "2026-12-23T14:25:49.203514+00:00",
+  "git_head_end": "e463d22f70efc50f23b0fedd57fab306eb3a3ebb",
+  "git_head_start": "e463d22f70efc50f23b0fedd57fab306eb3a3ebb",
+  "git_head_unchanged": true,
+  "limitations": [
+    "All requests use the local provider fake and synthetic test requests; no real provider or staging was contacted.",
+    "Fake-provider outputs do not establish semantic quality against an approved ground-truth set.",
+    "Local process restart and two-instance observations do not establish production durability or coordination.",
+    "The report comparison measures only the local synthetic dataset.",
+    "The native-transition suite estimates the bundled synchronous v1-to-v2 change and cannot isolate gateway causality."
+  ],
+  "results": {},
+  "schema_version": 2,
+  "started_at": "2026-12-23T14:23:58.460564+00:00",
+  "suite": "native-transition"
+}

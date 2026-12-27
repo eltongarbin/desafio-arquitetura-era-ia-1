@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Architecture metrics</title>
+<title>Helpdesk architecture metrics - v2-decoupled</title>
 <style>
 :root { color-scheme: light; --surface: #ffffff; --page: #f9f9f9; --ink: #191919; --secondary: #666666; --border: #c2c2c2; --focus: #0e3d7e; }
 :root[data-theme="dark"] { color-scheme: dark; --surface: #191919; --page: #0b0b0b; --ink: #efefef; --secondary: #9c9c9c; --border: #474747; --focus: #338ced; }
@@ -42,7 +42,7 @@ caption { text-align: left; font-weight: 600; padding: 0 0 10px; }
 <body>
 <a class="skip-link" href="#metrics-table">Skip to metrics table</a>
 <main>
-<header><h1>Architecture metrics</h1><button id="theme-toggle" type="button" aria-pressed="false">Use dark theme</button></header>
+<header><h1>Helpdesk architecture metrics - v2-decoupled</h1><button id="theme-toggle" type="button" aria-pressed="false">Use dark theme</button></header>
 <p class="small">Hover or keyboard-focus any point for module metrics. All values are also available in the table and <a href="v2-decoupled.csv">CSV download</a>.</p>
 <section class="chart-card" aria-label="Architecture metrics scatter plot"><p class="small chart-scroll-hint">On narrow screens, scroll horizontally to view the full chart.</p><div class="chart-scroll-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 700" class="architecture-chart" role="group" aria-labelledby="chart-title chart-description" data-theme="light">
 <style>
@@ -60,10 +60,10 @@ text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(
 .collision-leader { stroke: var(--secondary); stroke-width: 1; stroke-dasharray: 3 3; }
 @media (prefers-reduced-motion: reduce) { .point-mark { transition: none; } }
 </style>
-<title id="chart-title">Architecture metrics</title>
+<title id="chart-title">Helpdesk architecture metrics - v2-decoupled</title>
 <desc id="chart-description">Scatter plot of module abstractness (A) against instability (I). Hover or focus a point for its metrics; the accessible table below contains every value.</desc>
 <rect width="960" height="700" fill="var(--surface)"/>
-<text x="110" y="44" font-size="24" font-weight="650">Architecture metrics</text>
+<text x="110" y="44" font-size="24" font-weight="650">Helpdesk architecture metrics - v2-decoupled</text>
 <text x="110" y="72" font-size="14" class="secondary">Each point is a Python module · Main Sequence: A + I = 1</text>
 <line x1="110.00" y1="110" x2="110.00" y2="570" class="grid"/>
 <line x1="110" y1="570.00" x2="900" y2="570.00" class="grid"/>

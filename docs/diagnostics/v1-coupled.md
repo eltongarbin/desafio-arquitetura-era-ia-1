@@ -20,13 +20,13 @@ Classification, suggestion, and extraction requests recorded during the initial 
 
 ## Characterization coverage
 
-`tests/characterization/test_http_contracts.py` captures the starter's successful HTTP response shapes and missing-required-field rejection for each of the four feature routes. It is an integration test against the local edge, not an in-process unit test. Run it while the target stack is available:
+`tests/characterization/test_http_contracts.py` is an integration suite against the local edge, not an in-process unit test. Each success case compares the complete JSON body against `tests/characterization/expected_http_responses.json`; the four invalid-request cases check HTTP 422 and the `detail` shape. Run it from the checkout containing the current characterization suite while the target edge is available:
 
 ```bash
-pytest -q tests/characterization/test_http_contracts.py
+HELPDESK_BASE_URL="$EDGE_URL" uvx --python 3.12 pytest -q tests/characterization/test_http_contracts.py
 ```
 
-The HTTP characterization suite uses the fixed one-day report fixture observed above; it does not cover the 5,000-ticket report, mini-model quality, or the additional failure modes. The monthly-report timeout and retry observations recorded separately in this note are diagnostic findings, not acceptance behavior for the final architecture.
+The fixed one-day report fixture covers the complete 15-topic response observed above. The suite does not cover the 5,000-ticket report, mini-model quality, or the additional failure modes. The monthly-report timeout and retry observations recorded separately in this note are diagnostic findings, not acceptance behavior for the final architecture.
 
 ## Additional isolated reproductions — 2026-12-22
 
@@ -75,7 +75,48 @@ docker inspect "$(dc ps -q app)" --format 'v1 app image: {{.Image}}'
 curl -sS -w '\nHTTP %{http_code} in %{time_total}s\n' "$EDGE_URL/health"
 ```
 
-For all scenarios, capture `/admin/calls` before a final reset: `POST /admin/reset` restores failure modes to `normal` and clears the call history.
+For the isolated v2 stack, use a separate worktree, Compose project, and override. The gateway's inherited `env_file` must be cleared too:
+
+```bash
+git -C "$REPO_ROOT" worktree add --detach "$DIAG_ROOT/v2" v2-decoupled
+cat > "$DIAG_ROOT/v2-override.yaml" <<'YAML'
+services:
+  provider-fake:
+    env_file: !reset []
+    environment:
+      FAKE_OPENAI_KEY: sk-fake-openai-0001
+      FAKE_ANTHROPIC_KEY: sk-ant-fake-0001
+    ports: !override
+      - "127.0.0.1::8090"
+  gateway:
+    env_file: !reset []
+    environment:
+      FAKE_OPENAI_KEY: sk-fake-openai-0001
+      FAKE_ANTHROPIC_KEY: sk-ant-fake-0001
+  app:
+    env_file: !reset []
+    environment:
+      FAKE_OPENAI_KEY: sk-fake-openai-0001
+      FAKE_ANTHROPIC_KEY: sk-ant-fake-0001
+  edge:
+    ports: !override
+      - "127.0.0.1::80"
+YAML
+V2_PROJECT="helpdesk-v2-contracts-${RANDOM}"
+dc2() { docker compose -p "$V2_PROJECT" -f "$DIAG_ROOT/v2/compose.yaml" -f "$DIAG_ROOT/v2-override.yaml" "$@"; }
+dc2 up -d --build --wait
+export EDGE2_URL="http://$(dc2 port edge 80)"
+export FAKE2_URL="http://$(dc2 port provider-fake 8090)"
+```
+
+Run the same checkout's characterization suite against each stack, changing only the edge URL:
+
+```bash
+(cd "$REPO_ROOT" && HELPDESK_BASE_URL="$EDGE_URL" uvx --python 3.12 pytest -q tests/characterization/test_http_contracts.py)
+(cd "$REPO_ROOT" && HELPDESK_BASE_URL="$EDGE2_URL" uvx --python 3.12 pytest -q tests/characterization/test_http_contracts.py)
+```
+
+For all diagnostic scenarios, capture `/admin/calls` before a final reset: `POST /admin/reset` restores failure modes to `normal` and clears the call history.
 
 **F1 — classification under `error_500`:**
 
@@ -142,23 +183,28 @@ curl -sS "$FAKE4_URL/admin/calls"
 
 Do not apply the config edit to the immutable worktree or the current checkout. After capturing the fake-provider calls, the pending F3 request was stopped by restarting the isolated app.
 
-The v1 characterization command was also run against the isolated stack using Python 3.12.7 and pytest via `uvx`:
+The current checkout's characterization suite was used as the harness against both isolated tagged applications; the immutable worktrees were not edited. On 2026-12-23, using Python 3.12 and pytest via `uvx`, the results were:
 
-```bash
-(cd "$DIAG_ROOT/v1" && HELPDESK_BASE_URL="$EDGE_URL" uvx --python 3.12 pytest -q tests/characterization/test_http_contracts.py)
-```
+| Target edge | Result |
+| --- | --- |
+| `v1-coupled` | **8 passed in 27.71 s** |
+| `v2-decoupled` | **8 passed in 27.74 s** |
 
-Result: **8 passed in 28.47 s**. This confirms the eight characterized response/validation cases against the v1 edge; it does not add latency, streaming, retry/fallback, full-month-report, or model-quality assertions.
+Each run checks four complete successful JSON bodies and four invalid-request responses. These are response-contract checks; they do not add latency, streaming, retry/fallback, full-month-report, or model-quality assertions.
 
-To stop the stacks and remove the diagnostic worktree and files after capturing the results:
+To stop the stacks and remove both diagnostic worktrees and files after capturing the results:
 
 ```bash
 dc down --remove-orphans
+dc2 down --remove-orphans
 dc4 down --remove-orphans
 git -C "$REPO_ROOT" worktree remove "$DIAG_ROOT/v1"
+git -C "$REPO_ROOT" worktree remove "$DIAG_ROOT/v2"
 rm -rf "$DIAG_ROOT"
 ```
 
 ## v2 comparison status
 
-A `v2-decoupled` tag/ref was not found in the local repository or the configured remote during this review. Consequently, no v2 characterization execution or v1/v2 test-tree parity comparison is claimed. The staged/current working tree is not a substitute for an immutable v2 ref; this comparison remains blocked until such a ref is available.
+**Historical status at the time of the original review:** a `v2-decoupled` tag/ref was not found in the local repository or configured remote, so no v2 characterization execution or v1/v2 test-tree parity comparison was claimed. The staged/current working tree was correctly not treated as a substitute for an immutable ref.
+
+**Update, 2026-12-23:** local immutable refs were subsequently resolved. The v1 application tree matches `main`, the two refs have identical `tests/characterization/` trees, and the current checkout's complete-body HTTP suite passed against both isolated tagged applications (8/8 each; see results above). A separate native synchronous v1→v2 comparison is documented in [`current-architecture.md`, section 10](current-architecture.md) and [`refactoring-plan.md`, revision 0.7](../refactoring-plan.md); that comparison uses a synthetic local workload and does not isolate gateway causality.
