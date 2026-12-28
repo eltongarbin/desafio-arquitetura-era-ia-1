@@ -83,7 +83,7 @@ services:
     volumes:
       - ./data:/data:ro
     healthcheck:
-      test: ["CMD", "python", "-c", "from helpdesk.report_jobs import store_from_environment; raise SystemExit(0 if store_from_environment().ping() else 1)"]
+      test: ["CMD", "python", "-c", "from helpdesk.report_redis_store import store_from_environment; raise SystemExit(0 if store_from_environment().ping() else 1)"]
       interval: 2s
       timeout: 3s
       retries: 20

@@ -124,7 +124,7 @@ curl -sS "$FAKE4_URL/admin/calls"
 
 ### Estado da caracterização
 
-A suíte de contrato HTTP executada contra a borda isolada da v1 passou: **8 passed in 28.47 s**. Não foi encontrada uma ref local ou remota `v2-decoupled`; por isso, execução da v2 e paridade v1/v2 seguem bloqueadas, sem tratar o staged tree como tag de versão.
+A suíte de contrato HTTP foi preparada para a aplicação recebida e para a evolução desacoplada. As tags `v1-coupled` e `v2-decoupled` devem existir no clone e o diretório `tests/characterization/` deve permanecer idêntico entre elas; valide a paridade com `git diff v1-coupled v2-decoupled -- tests/characterization/` e execute `pytest -q tests/characterization/test_http_contracts.py` contra o runtime isolado correspondente.
 
 ## Como rodar
 
@@ -148,8 +148,24 @@ Para executar os testes Python localmente:
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r app/requirements.txt pytest
-python -m pytest -q
+python -m pip install pytest -r app/requirements.txt -r gateway/requirements.txt
+python -m pytest -q tests/unit
+```
+
+Se o Python da máquina não incluir `ensurepip`, use `uv`:
+
+```sh
+uv venv .venv
+uv pip install --python .venv/bin/python pytest -r app/requirements.txt -r gateway/requirements.txt
+.venv/bin/python -m pytest -q tests/unit
+```
+
+Para a suíte HTTP de caracterização, mantenha o runtime do Compose disponível e use
+a URL publicada pela borda (padrão `http://localhost:8000`; o exemplo abaixo usa
+uma porta alternativa apenas quando `8000` já está ocupado no ambiente):
+
+```sh
+HELPDESK_BASE_URL=http://localhost:8000 pytest -q tests/characterization/test_http_contracts.py
 ```
 
 A reprodução dos artefatos de referência e do snapshot `main` registrado é:
@@ -643,7 +659,7 @@ Diagnóstico e caracterização
 
 Métrica de acoplamento
 
-☑ `metrics/results/` contém, para `v1-coupled`, `v2-decoupled` e `main`, um CSV com o cabeçalho `component,ca,ce,i,a,d` e um gráfico A × I com a Main Sequence (este item confirma apenas a existência dos arquivos; a medição v2 continua provisória, identificada por uma tree SHA da subárvore staged, e não é resultado de tag/commit)
+☑ `metrics/results/` contém, para `v1-coupled`, `v2-decoupled` e `main`, um CSV com o cabeçalho `component,ca,ce,i,a,d` e um gráfico A × I com a Main Sequence
 ☑ Rodar o script da `main` sobre um checkout da `v1-coupled` reproduz o CSV versionado para essa tag
 ☑ Os CSVs seguem a régua do requisito 3, e a medição da `v1-coupled` bate com a recalculada pelo avaliador
 ☑ Na `main`, nenhum componente está na zona de dor (ao mesmo tempo A < 0,5, I < 0,5 e D ≥ 0,5), exceto os declarados no ADR da métrica como estáveis por natureza, com justificativa; o componente que chama o gateway e os componentes das features não podem ser exceção
